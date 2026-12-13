@@ -21,6 +21,9 @@ Interface &Interface::buildSettingsPanel() {
 			Particle::setNumColors(static_cast<std::size_t>(value));
 		});
 	_settings.add<Slider>(
+		"Particle radius", 1, 50, 0.5f, [] { return Particle::getRadius(); },
+		[](float value) { Particle::setRadius(value); });
+	_settings.add<Slider>(
 		"Attraction radius (x r)", 2, 40, 0.5f,
 		[] { return Particle::getAttractionRange(); },
 		[](float value) { Particle::setAttractionRange(value); });
