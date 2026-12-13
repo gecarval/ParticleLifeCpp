@@ -24,7 +24,8 @@ INCLUDE_DIR := include
 
 # Project sources
 CLASS_SRC := $(CLASS_DIR)/Object.cpp \
-             $(CLASS_DIR)/Particle.cpp
+             $(CLASS_DIR)/Particle.cpp \
+             $(CLASS_DIR)/SpatialGrid.cpp
 
 SRC := $(SRC_DIR)/main.cpp
 
@@ -35,7 +36,8 @@ HEADERS := $(INCLUDE_DIR)/json.hpp \
 		   $(INCLUDE_DIR)/raymath.h \
 		   $(INCLUDE_DIR)/rlgl.h \
 		   $(CLASS_DIR)/Object.hpp \
-		   $(CLASS_DIR)/Particle.hpp
+		   $(CLASS_DIR)/Particle.hpp \
+		   $(CLASS_DIR)/SpatialGrid.hpp
 
 # Include paths
 INC_FLAGS := -I$(CLASS_DIR) \
