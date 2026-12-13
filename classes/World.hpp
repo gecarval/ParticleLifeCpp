@@ -4,6 +4,7 @@
 #include "Object.hpp"
 #include "Particle.hpp"
 #include "ParticleSprites.hpp"
+#include "SimulationSettings.hpp"
 #include "SpatialGrid.hpp"
 #include "Vector2.hpp"
 
@@ -17,7 +18,7 @@ class World : public Object {
 	raylib::Vector2		  _size;
 	std::vector<Particle> _particles;
 	SpatialGrid			  _grid;
-	float				  _friction;
+	SimulationSettings	 &_settings;
 	bool				  _gridIsValid;
 	std::mt19937		  _rng;
 
@@ -32,11 +33,12 @@ class World : public Object {
 	void forEachNeighborSmallGrid(std::size_t index, Visitor &visit) const;
 
   public:
-	explicit World(raylib::Vector2 size, std::size_t count = 0);
+	World(raylib::Vector2 size, SimulationSettings &settings,
+		  std::size_t count = 0);
 	World(World &&other) noexcept = default;
 	World(const World &other) = default;
-	World &operator=(World &&other) noexcept = default;
-	World &operator=(const World &other) = default;
+	World &operator=(World &&other) = delete;
+	World &operator=(const World &other) = delete;
 	~World() noexcept override = default;
 
 	World		&spawn(std::size_t count);
@@ -48,8 +50,6 @@ class World : public Object {
 	raylib::Vector2 getSize() const noexcept;
 	World		   &setSize(raylib::Vector2 size) noexcept;
 	std::size_t		getParticleCount() const noexcept;
-	float			getFriction() const noexcept;
-	World		   &setFriction(float friction) noexcept;
 
 	std::string_view className() const noexcept override;
 };

@@ -6,6 +6,7 @@
 #include "FlexBox.hpp"
 #include "Focus.hpp"
 #include "Object.hpp"
+#include "SimulationSettings.hpp"
 #include "Slider.hpp"
 #include "Vector2.hpp"
 #include "World.hpp"
@@ -19,8 +20,9 @@ class Interface : public Object {
   private:
 	World				  &_world;
 	CameraController	  &_camera;
+	SimulationSettings	  &_settings;
 	Focus				   _focus;
-	FlexBox				   _settings;
+	FlexBox				   _panel;
 	ContextMenu			   _menu;
 	bool				   _debugView;
 	std::size_t			   _spawnCount;
@@ -39,6 +41,7 @@ class Interface : public Object {
 	Interface &buildTablePage(FlexBox &page);
 	Interface &showPage(std::size_t index);
 	Interface &buildContextMenu();
+	Interface &followRadiusChanges();
 	Interface &handleShortcuts();
 	bool	   rightClicked(raylib::Vector2 mouse);
 
@@ -48,7 +51,7 @@ class Interface : public Object {
 
   public:
 	Interface(World &world, CameraController &camera,
-			  std::size_t spawnCount = 2000);
+			  SimulationSettings &settings, std::size_t spawnCount = 2000);
 	Interface(Interface &&other) = delete;
 	Interface(const Interface &other) = delete;
 	Interface &operator=(Interface &&other) = delete;

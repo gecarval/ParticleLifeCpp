@@ -1,7 +1,5 @@
 #include "AttractionMatrix.hpp"
 
-#include "Particle.hpp"
-
 #include <algorithm>
 #include <cmath>
 
@@ -9,9 +7,9 @@ static constexpr raylib::Color attractColor = raylib::Color(40, 200, 80, 255);
 static constexpr raylib::Color repelColor = raylib::Color(220, 50, 60, 255);
 static constexpr float		   minCellSizeForText = 34.0f;
 
-AttractionMatrix::AttractionMatrix(float width)
-	: UI(raylib::Rectangle(0, 0, width, width + _infoHeight)), _hasHover(false),
-	  _hoveredRow(0), _hoveredColumn(0) {
+AttractionMatrix::AttractionMatrix(SimulationSettings &settings, float width)
+	: UI(raylib::Rectangle(0, 0, width, width + _infoHeight)),
+	  _settings(settings), _hasHover(false), _hoveredRow(0), _hoveredColumn(0) {
 }
 
 float AttractionMatrix::gridSize() const noexcept {
@@ -19,7 +17,7 @@ float AttractionMatrix::gridSize() const noexcept {
 }
 
 float AttractionMatrix::cellSize() const noexcept {
-	return gridSize() / static_cast<float>(Particle::getNumColors());
+	return gridSize() / static_cast<float>(_settings.getTypeCount());
 }
 
 raylib::Rectangle AttractionMatrix::gridBounds() const noexcept {
@@ -41,7 +39,7 @@ bool AttractionMatrix::findCell(raylib::Vector2 point, std::size_t &row,
 								std::size_t &column) const noexcept {
 	const raylib::Rectangle grid = gridBounds();
 	if (!CheckCollisionPointRec(point, grid)) return false;
-	const std::size_t last = Particle::getNumColors() - 1;
+	const std::size_t last = _settings.getTypeCount() - 1;
 	const float		  size = cellSize();
 	row = std::min(static_cast<std::size_t>((point.y - grid.y) / size), last);
 	column =
@@ -60,13 +58,13 @@ AttractionMatrix &AttractionMatrix::editHoveredCell() {
 	const float wheel = GetMouseWheelMove();
 	if (wheel != 0.0f) {
 		const float value =
-			Particle::getAttraction(_hoveredRow, _hoveredColumn) +
+			_settings.getAttraction(_hoveredRow, _hoveredColumn) +
 			wheel * _wheelStep;
-		Particle::setAttraction(_hoveredRow, _hoveredColumn,
+		_settings.setAttraction(_hoveredRow, _hoveredColumn,
 								std::clamp(value, _minValue, _maxValue));
 	}
 	if (IsMouseButtonPressed(MOUSE_BUTTON_RIGHT))
-		Particle::setAttraction(_hoveredRow, _hoveredColumn, 0.0f);
+		_settings.setAttraction(_hoveredRow, _hoveredColumn, 0.0f);
 	return *this;
 }
 
@@ -80,9 +78,9 @@ bool AttractionMatrix::update(raylib::Vector2 mouse, Focus &focus) {
 
 const AttractionMatrix &AttractionMatrix::drawHeaders() const {
 	const float		  size = cellSize();
-	const std::size_t count = Particle::getNumColors();
+	const std::size_t count = _settings.getTypeCount();
 	for (std::size_t i = 0; i < count; ++i) {
-		const raylib::Color color = Particle::getColor(i);
+		const raylib::Color color = _settings.getColor(i);
 		const float			offset = _headerSize + size * static_cast<float>(i);
 		DrawRectangleRec(raylib::Rectangle(_bounds.x + offset, _bounds.y, size,
 										   _headerSize - 2),
@@ -95,13 +93,13 @@ const AttractionMatrix &AttractionMatrix::drawHeaders() const {
 }
 
 const AttractionMatrix &AttractionMatrix::drawCells() const {
-	const std::size_t count = Particle::getNumColors();
+	const std::size_t count = _settings.getTypeCount();
 	const bool		  showNumbers = cellSize() >= minCellSizeForText;
 
 	for (std::size_t row = 0; row < count; ++row) {
 		for (std::size_t column = 0; column < count; ++column) {
 			const raylib::Rectangle cell = cellBounds(row, column);
-			const float value = Particle::getAttraction(row, column);
+			const float value = _settings.getAttraction(row, column);
 			DrawRectangleRec(cell, colorFor(value));
 			DrawRectangleLinesEx(cell, 1.0f, _panelColor);
 			if (!showNumbers) continue;
@@ -126,7 +124,7 @@ const AttractionMatrix &AttractionMatrix::drawInfo() const {
 	if (_hasHover)
 		text = TextFormat("Type %zu -> type %zu: %+.2f", _hoveredRow + 1,
 						  _hoveredColumn + 1,
-						  Particle::getAttraction(_hoveredRow, _hoveredColumn));
+						  _settings.getAttraction(_hoveredRow, _hoveredColumn));
 	DrawText(text, static_cast<int>(_bounds.x), infoY, _fontSize, _textColor);
 	return *this;
 }

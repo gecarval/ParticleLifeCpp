@@ -88,8 +88,9 @@ void World::forEachNeighborSmallGrid(std::size_t index, Visitor &visit) const {
 	}
 }
 
-World::World(raylib::Vector2 size, std::size_t count)
-	: _size(size), _friction(0.1f), _gridIsValid(false),
+World::World(raylib::Vector2 size, SimulationSettings &settings,
+			 std::size_t count)
+	: _size(size), _settings(settings), _gridIsValid(false),
 	  _rng(std::random_device{}()) {
 	spawn(count);
 }
@@ -98,7 +99,7 @@ World &World::spawn(std::size_t count) {
 	std::uniform_real_distribution<float> x(0.0f, _size.x);
 	std::uniform_real_distribution<float> y(0.0f, _size.y);
 	std::uniform_int_distribution<int>	  type(
-		0, static_cast<int>(Particle::getNumColors()) - 1);
+		0, static_cast<int>(_settings.getTypeCount()) - 1);
 	_particles.reserve(_particles.size() + count);
 	for (std::size_t i = 0; i < count; ++i)
 		_particles.emplace_back(
@@ -115,7 +116,7 @@ World &World::clear() noexcept {
 }
 
 World &World::update() {
-	_grid.rebuild(_particles, _size, Particle::getAttractionDistance());
+	_grid.rebuild(_particles, _size, _settings.getAttractionDistance());
 	_gridIsValid = true;
 	computeForces();
 	integrate();
@@ -139,38 +140,42 @@ raylib::Vector2 World::wrappedDelta(raylib::Vector2 from,
 }
 
 World &World::computeForces() noexcept {
-	const std::size_t count = _particles.size();
+	const std::size_t		count = _particles.size();
+	const Particle::Forces &forces = _settings.getForces();
 
 #pragma omp parallel for schedule(static)
 	for (std::size_t i = 0; i < count; ++i) {
 		Particle &particle = _particles[i];
-		forEachNeighbor(i,
-						[&particle](const Particle &other,
-									raylib::Vector2 direction, float distSqr) {
-							particle.attract(other, direction, distSqr);
-						});
+		forEachNeighbor(i, [&particle, &forces](const Particle &other,
+												raylib::Vector2 direction,
+												float			distSqr) {
+			particle.attract(other, direction, distSqr, forces);
+		});
 	}
 	return *this;
 }
 
 World &World::integrate() noexcept {
 	const std::size_t count = _particles.size();
+	const float		  friction = _settings.getFriction();
 
 #pragma omp parallel for schedule(static)
 	for (std::size_t i = 0; i < count; ++i)
-		_particles[i].applyFriction(_friction).update().wrap(_size);
+		_particles[i].applyFriction(friction).update().wrap(_size);
 	return *this;
 }
 
 const World &World::draw(const ParticleSprites &sprites) const noexcept {
-	for (const Particle &particle : _particles) particle.draw(sprites);
+	for (const Particle &particle : _particles)
+		particle.draw(sprites, _settings);
 	return *this;
 }
 
 const World &World::drawDebug(const ParticleSprites &sprites) const noexcept {
 	if (!_gridIsValid) return *this;
-	const float attractionRadius = Particle::getAttractionDistance();
-	const float repulsionRadius = Particle::getRepulsionDistance();
+	const Particle::Forces &forces = _settings.getForces();
+	const float attractionRadius = _settings.getAttractionDistance();
+	const float repulsionRadius = _settings.getRepulsionDistance();
 
 	for (std::size_t i = 0; i < _particles.size(); ++i) {
 		const Particle		 &particle = _particles[i];
@@ -179,10 +184,11 @@ const World &World::drawDebug(const ParticleSprites &sprites) const noexcept {
 						 debugAttractionRadiusColor);
 		sprites.drawDisc(position, repulsionRadius, debugRepulsionRadiusColor);
 
-		forEachNeighbor(i, [&particle, position](const Particle &other,
-												 raylib::Vector2 direction,
-												 float			 distSqr) {
-			const float force = particle.getAttractionForce(other, distSqr);
+		forEachNeighbor(i, [&particle, &forces, position](
+							   const Particle &other, raylib::Vector2 direction,
+							   float distSqr) {
+			const float force =
+				particle.getAttractionForce(other, distSqr, forces);
 			if (force == 0.0f) return;
 			const raylib::Color color =
 				force > 0.0f ? debugAttractColor : debugRepelColor;
@@ -206,15 +212,6 @@ World &World::setSize(raylib::Vector2 size) noexcept {
 
 std::size_t World::getParticleCount() const noexcept {
 	return _particles.size();
-}
-
-float World::getFriction() const noexcept {
-	return _friction;
-}
-
-World &World::setFriction(float friction) noexcept {
-	_friction = std::clamp(friction, 0.0f, 1.0f);
-	return *this;
 }
 
 std::string_view World::className() const noexcept {

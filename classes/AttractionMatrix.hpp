@@ -1,6 +1,7 @@
 #ifndef ATTRACTIONMATRIX_HPP
 #define ATTRACTIONMATRIX_HPP
 
+#include "SimulationSettings.hpp"
 #include "UI.hpp"
 
 #include <cstddef>
@@ -8,9 +9,10 @@
 
 class AttractionMatrix : public UI {
   private:
-	bool		_hasHover;
-	std::size_t _hoveredRow;
-	std::size_t _hoveredColumn;
+	SimulationSettings &_settings;
+	bool				_hasHover;
+	std::size_t			_hoveredRow;
+	std::size_t			_hoveredColumn;
 
 	static constexpr float _headerSize = 14.0f;
 	static constexpr float _infoHeight = 20.0f;
@@ -33,11 +35,12 @@ class AttractionMatrix : public UI {
 	const AttractionMatrix &drawInfo() const;
 
   public:
-	explicit AttractionMatrix(float width = 240.0f);
+	explicit AttractionMatrix(SimulationSettings &settings,
+							  float				  width = 240.0f);
 	AttractionMatrix(AttractionMatrix &&other) noexcept = default;
 	AttractionMatrix(const AttractionMatrix &other) = default;
-	AttractionMatrix &operator=(AttractionMatrix &&other) noexcept = default;
-	AttractionMatrix &operator=(const AttractionMatrix &other) = default;
+	AttractionMatrix &operator=(AttractionMatrix &&other) = delete;
+	AttractionMatrix &operator=(const AttractionMatrix &other) = delete;
 	~AttractionMatrix() noexcept override = default;
 
 	bool update(raylib::Vector2 mouse, Focus &focus) override;
