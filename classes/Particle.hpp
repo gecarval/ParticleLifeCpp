@@ -31,6 +31,8 @@ class Particle {
 	static float		   _repulsionDistance;
 	static float		   _repulsionDistSqr;
 	static float		   _repulsionForce;
+	static float		   _attractionRange;
+	static float		   _attractionDistSqr;
 
   public:
 	Particle(raylib::Vector2 pos = raylib::Vector2::Zero(),
@@ -44,6 +46,8 @@ class Particle {
 	~Particle() noexcept = default;
 
 	float			getAttractionForce(const Particle &other) const noexcept;
+	float			getAttractionForce(const Particle &other,
+									   const float	   distSqr) const noexcept;
 	Particle	   &attract(const Particle &other) noexcept;
 	Particle	   &attractMutually(Particle &other) noexcept;
 	Particle	   &applyFriction(const float strength = 0.1f) noexcept;
@@ -63,6 +67,9 @@ class Particle {
 	static void	 setRepulsionDistance(float distance) noexcept;
 	static float getRepulsionForce() noexcept;
 	static void	 setRepulsionForce(float force) noexcept;
+	static float getAttractionRange() noexcept;
+	static void	 setAttractionRange(float radii) noexcept;
+	static float getAttractionDistance() noexcept;
 };
 
 #endif // PARTICLE_HPP

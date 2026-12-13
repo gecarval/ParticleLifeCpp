@@ -36,6 +36,8 @@ Particle::AttractionTable Particle::_attractionTable =
 float Particle::_repulsionDistance = 20.0f;
 float Particle::_repulsionDistSqr = 20.0f * 20.0f;
 float Particle::_repulsionForce = 1.0f;
+float Particle::_attractionRange = 15.0f;
+float Particle::_attractionDistSqr = (15.0f * _r) * (15.0f * _r);
 
 Particle::Particle(raylib::Vector2 pos, raylib::Vector2 vel,
 				   raylib::Vector2 acc, std::uint8_t type) noexcept
@@ -43,18 +45,23 @@ Particle::Particle(raylib::Vector2 pos, raylib::Vector2 vel,
 }
 
 float Particle::getAttractionForce(const Particle &other) const noexcept {
-	if ((other._pos - _pos).LengthSqr() < _repulsionDistSqr)
-		return -_repulsionForce;
+	return getAttractionForce(other, (other._pos - _pos).LengthSqr());
+}
+
+float Particle::getAttractionForce(const Particle &other,
+								   float		   distSqr) const noexcept {
+	if (distSqr < _repulsionDistSqr) return -_repulsionForce;
+	if (distSqr > _attractionDistSqr) return 0.0f;
 	return _attractionTable[_type][other._type];
 }
 
 Particle &Particle::attract(const Particle &other) noexcept {
 	const raylib::Vector2 direction = other._pos - _pos;
 	const float			  distSqr = direction.LengthSqr();
-	if (distSqr > _minDistSqr) {
+	if (distSqr > _minDistSqr && distSqr <= _attractionDistSqr) {
 		const float invDist = 1.0f / std::sqrt(distSqr);
 		const float invDistCubed = invDist * invDist * invDist;
-		_acc += direction * (getAttractionForce(other) * invDistCubed);
+		_acc += direction * (getAttractionForce(other, distSqr) * invDistCubed);
 	}
 	return *this;
 }
@@ -62,12 +69,12 @@ Particle &Particle::attract(const Particle &other) noexcept {
 Particle &Particle::attractMutually(Particle &other) noexcept {
 	const raylib::Vector2 direction = other._pos - _pos;
 	const float			  distSqr = direction.LengthSqr();
-	if (distSqr > _minDistSqr) {
+	if (distSqr > _minDistSqr && distSqr <= _attractionDistSqr) {
 		const float invDist = 1.0f / std::sqrt(distSqr);
 		const float invDistCubed = invDist * invDist * invDist;
-		_acc += direction * (getAttractionForce(other) * invDistCubed);
-		other._acc -=
-			direction * (other.getAttractionForce(*this) * invDistCubed);
+		_acc += direction * (getAttractionForce(other, distSqr) * invDistCubed);
+		other._acc -= direction *
+					  (other.getAttractionForce(*this, distSqr) * invDistCubed);
 	}
 	return *this;
 }
@@ -138,4 +145,19 @@ float Particle::getRepulsionForce() noexcept {
 
 void Particle::setRepulsionForce(float force) noexcept {
 	_repulsionForce = force;
+}
+
+float Particle::getAttractionRange() noexcept {
+	return _attractionRange;
+}
+
+void Particle::setAttractionRange(float radii) noexcept {
+	if (radii < 0.0f) radii = 0.0f;
+	_attractionRange = radii;
+	const float distance = radii * _r;
+	_attractionDistSqr = distance * distance;
+}
+
+float Particle::getAttractionDistance() noexcept {
+	return _attractionRange * _r;
 }
