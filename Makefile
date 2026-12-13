@@ -33,6 +33,7 @@ CLASS_SRC := $(CLASS_DIR)/Object.cpp \
              $(CLASS_DIR)/Slider.cpp \
              $(CLASS_DIR)/FlexBox.cpp \
              $(CLASS_DIR)/ContextMenu.cpp \
+             $(CLASS_DIR)/TabBar.cpp \
              $(CLASS_DIR)/CameraController.cpp \
              $(CLASS_DIR)/Interface.cpp
 
@@ -54,6 +55,7 @@ HEADERS := $(INCLUDE_DIR)/json.hpp \
 		   $(CLASS_DIR)/Slider.hpp \
 		   $(CLASS_DIR)/FlexBox.hpp \
 		   $(CLASS_DIR)/ContextMenu.hpp \
+		   $(CLASS_DIR)/TabBar.hpp \
 		   $(CLASS_DIR)/CameraController.hpp \
 		   $(CLASS_DIR)/Interface.hpp
 
