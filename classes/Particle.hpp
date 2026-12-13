@@ -24,6 +24,7 @@ class Particle {
 	std::uint8_t		   _type;
 	static constexpr float _r = 10.0f;
 	static constexpr float _minDistSqr = 1e-8f;
+	static constexpr float _coreDistSqr = _r * _r;
 
 	static std::size_t	   _numColors;
 	static Palette		   _palette;
@@ -33,6 +34,10 @@ class Particle {
 	static float		   _repulsionForce;
 	static float		   _attractionRange;
 	static float		   _attractionDistSqr;
+	static float		   _forceScale;
+
+	static bool	 isInsideAttractionRadius(float distSqr) noexcept;
+	static float scaledInverseDistanceCubed(float distSqr) noexcept;
 
   public:
 	Particle(raylib::Vector2 pos = raylib::Vector2::Zero(),
@@ -49,10 +54,14 @@ class Particle {
 	float			getAttractionForce(const Particle &other,
 									   const float	   distSqr) const noexcept;
 	Particle	   &attract(const Particle &other) noexcept;
+	Particle	   &attract(const Particle &other, raylib::Vector2 direction,
+							float distSqr) noexcept;
 	Particle	   &attractMutually(Particle &other) noexcept;
 	Particle	   &applyFriction(const float strength = 0.1f) noexcept;
 	Particle	   &update() noexcept;
 	const Particle &draw() const noexcept;
+	Particle	   &wrap(raylib::Vector2 size) noexcept;
+	raylib::Vector2 getPosition() const noexcept;
 
 	static std::size_t	 getNumColors() noexcept;
 	static void			 setNumColors(std::size_t count) noexcept;
@@ -70,6 +79,8 @@ class Particle {
 	static float getAttractionRange() noexcept;
 	static void	 setAttractionRange(float radii) noexcept;
 	static float getAttractionDistance() noexcept;
+	static float getForceScale() noexcept;
+	static void	 setForceScale(float scale) noexcept;
 };
 
 #endif // PARTICLE_HPP

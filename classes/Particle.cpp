@@ -38,6 +38,7 @@ float Particle::_repulsionDistSqr = 20.0f * 20.0f;
 float Particle::_repulsionForce = 1.0f;
 float Particle::_attractionRange = 15.0f;
 float Particle::_attractionDistSqr = (15.0f * _r) * (15.0f * _r);
+float Particle::_forceScale = 50.0f;
 
 Particle::Particle(raylib::Vector2 pos, raylib::Vector2 vel,
 				   raylib::Vector2 acc, std::uint8_t type) noexcept
@@ -55,27 +56,37 @@ float Particle::getAttractionForce(const Particle &other,
 	return _attractionTable[_type][other._type];
 }
 
+bool Particle::isInsideAttractionRadius(float distSqr) noexcept {
+	return distSqr > _minDistSqr && distSqr <= _attractionDistSqr;
+}
+
+float Particle::scaledInverseDistanceCubed(float distSqr) noexcept {
+	if (distSqr < _coreDistSqr) distSqr = _coreDistSqr;
+	const float inverseDistance = 1.0f / std::sqrt(distSqr);
+	return _forceScale * inverseDistance * inverseDistance * inverseDistance;
+}
+
 Particle &Particle::attract(const Particle &other) noexcept {
 	const raylib::Vector2 direction = other._pos - _pos;
-	const float			  distSqr = direction.LengthSqr();
-	if (distSqr > _minDistSqr && distSqr <= _attractionDistSqr) {
-		const float invDist = 1.0f / std::sqrt(distSqr);
-		const float invDistCubed = invDist * invDist * invDist;
-		_acc += direction * (getAttractionForce(other, distSqr) * invDistCubed);
-	}
+	return attract(other, direction, direction.LengthSqr());
+}
+
+Particle &Particle::attract(const Particle &other, raylib::Vector2 direction,
+							float distSqr) noexcept {
+	if (!isInsideAttractionRadius(distSqr)) return *this;
+	const float scale = scaledInverseDistanceCubed(distSqr);
+	_acc += direction * (getAttractionForce(other, distSqr) * scale);
 	return *this;
 }
 
 Particle &Particle::attractMutually(Particle &other) noexcept {
 	const raylib::Vector2 direction = other._pos - _pos;
 	const float			  distSqr = direction.LengthSqr();
-	if (distSqr > _minDistSqr && distSqr <= _attractionDistSqr) {
-		const float invDist = 1.0f / std::sqrt(distSqr);
-		const float invDistCubed = invDist * invDist * invDist;
-		_acc += direction * (getAttractionForce(other, distSqr) * invDistCubed);
-		other._acc -= direction *
-					  (other.getAttractionForce(*this, distSqr) * invDistCubed);
-	}
+	if (!isInsideAttractionRadius(distSqr)) return *this;
+	const float scale = scaledInverseDistanceCubed(distSqr);
+	_acc += direction * (getAttractionForce(other, distSqr) * scale);
+	other._acc -=
+		direction * (other.getAttractionForce(*this, distSqr) * scale);
 	return *this;
 }
 
@@ -94,6 +105,16 @@ Particle &Particle::update() noexcept {
 const Particle &Particle::draw() const noexcept {
 	_pos.DrawCircle(_r, _palette[_type]);
 	return *this;
+}
+
+Particle &Particle::wrap(raylib::Vector2 size) noexcept {
+	_pos.x -= size.x * std::floor(_pos.x / size.x);
+	_pos.y -= size.y * std::floor(_pos.y / size.y);
+	return *this;
+}
+
+raylib::Vector2 Particle::getPosition() const noexcept {
+	return _pos;
 }
 
 std::size_t Particle::getNumColors() noexcept {
@@ -160,4 +181,13 @@ void Particle::setAttractionRange(float radii) noexcept {
 
 float Particle::getAttractionDistance() noexcept {
 	return _attractionRange * _r;
+}
+
+float Particle::getForceScale() noexcept {
+	return _forceScale;
+}
+
+void Particle::setForceScale(float scale) noexcept {
+	if (scale < 0.0f) scale = 0.0f;
+	_forceScale = scale;
 }
