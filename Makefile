@@ -28,6 +28,7 @@ CLASS_SRC := $(CLASS_DIR)/Object.cpp \
              $(CLASS_DIR)/ParticleSprites.cpp \
              $(CLASS_DIR)/SpatialGrid.cpp \
              $(CLASS_DIR)/World.cpp \
+             $(CLASS_DIR)/Focus.cpp \
              $(CLASS_DIR)/UI.cpp \
              $(CLASS_DIR)/Button.cpp \
              $(CLASS_DIR)/Slider.cpp \
@@ -51,6 +52,7 @@ HEADERS := $(INCLUDE_DIR)/json.hpp \
 		   $(CLASS_DIR)/ParticleSprites.hpp \
 		   $(CLASS_DIR)/SpatialGrid.hpp \
 		   $(CLASS_DIR)/World.hpp \
+		   $(CLASS_DIR)/Focus.hpp \
 		   $(CLASS_DIR)/UI.hpp \
 		   $(CLASS_DIR)/Button.hpp \
 		   $(CLASS_DIR)/Slider.hpp \
