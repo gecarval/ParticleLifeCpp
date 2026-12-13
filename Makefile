@@ -25,6 +25,7 @@ INCLUDE_DIR := include
 # Project sources
 CLASS_SRC := $(CLASS_DIR)/Object.cpp \
              $(CLASS_DIR)/Particle.cpp \
+             $(CLASS_DIR)/ParticleSprites.cpp \
              $(CLASS_DIR)/SpatialGrid.cpp \
              $(CLASS_DIR)/World.cpp \
              $(CLASS_DIR)/UI.cpp \
@@ -43,6 +44,7 @@ HEADERS := $(INCLUDE_DIR)/json.hpp \
 		   $(INCLUDE_DIR)/rlgl.h \
 		   $(CLASS_DIR)/Object.hpp \
 		   $(CLASS_DIR)/Particle.hpp \
+		   $(CLASS_DIR)/ParticleSprites.hpp \
 		   $(CLASS_DIR)/SpatialGrid.hpp \
 		   $(CLASS_DIR)/World.hpp \
 		   $(CLASS_DIR)/UI.hpp \
