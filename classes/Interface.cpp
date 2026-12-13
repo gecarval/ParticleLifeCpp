@@ -8,7 +8,8 @@ Interface::Interface(World &world, CameraController &camera,
 					 std::size_t spawnCount)
 	: _world(world), _camera(camera),
 	  _settings("Settings (Tab)", raylib::Vector2(10, 40)), _debugView(false),
-	  _spawnCount(spawnCount), _rightPressPosition(raylib::Vector2::Zero()) {
+	  _spawnCount(spawnCount), _rightPressPosition(raylib::Vector2::Zero()),
+	  _repulsionSlider(nullptr) {
 	buildSettingsPanel();
 	buildContextMenu();
 }
@@ -22,13 +23,16 @@ Interface &Interface::buildSettingsPanel() {
 		});
 	_settings.add<Slider>(
 		"Particle radius", 1, 50, 0.5f, [] { return Particle::getRadius(); },
-		[](float value) { Particle::setRadius(value); });
+		[this](float value) {
+			Particle::setRadius(value);
+			_repulsionSlider->setMin(Particle::getRadius());
+		});
 	_settings.add<Slider>(
 		"Attraction radius (x r)", 2, 40, 0.5f,
 		[] { return Particle::getAttractionRange(); },
 		[](float value) { Particle::setAttractionRange(value); });
-	_settings.add<Slider>(
-		"Repulsion distance", 0, 100, 1,
+	_repulsionSlider = &_settings.add<Slider>(
+		"Repulsion distance", Particle::getRadius(), 100, 1,
 		[] { return Particle::getRepulsionDistance(); },
 		[](float value) { Particle::setRepulsionDistance(value); });
 	_settings.add<Slider>(
