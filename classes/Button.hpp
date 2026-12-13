@@ -16,7 +16,7 @@ class Button : public UI {
 
   public:
 	Button(const std::string &label, const std::function<void()> &onClick,
-		   raylib::Vector2 size = raylib::Vector2(200, 28));
+		   raylib::Vector2 size = raylib::Vector2(240, 28));
 	Button(Button &&other) noexcept = default;
 	Button(const Button &other) = default;
 	Button &operator=(Button &&other) noexcept = default;

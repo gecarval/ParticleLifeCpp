@@ -36,6 +36,7 @@ class UI : public Object {
 	virtual bool update(raylib::Vector2 mouse) = 0;
 	virtual void draw() const = 0;
 	virtual UI	&setPosition(raylib::Vector2 position);
+	virtual bool isTyping() const noexcept;
 
 	UI				 &setSize(raylib::Vector2 size) noexcept;
 	raylib::Rectangle getBounds() const noexcept;

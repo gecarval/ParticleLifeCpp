@@ -91,6 +91,12 @@ FlexBox &FlexBox::setPosition(raylib::Vector2 position) {
 	return *this;
 }
 
+bool FlexBox::isTyping() const noexcept {
+	for (const std::unique_ptr<UI> &child : _children)
+		if (child->isVisible() && child->isTyping()) return true;
+	return false;
+}
+
 std::string_view FlexBox::className() const noexcept {
 	return "FlexBox";
 }

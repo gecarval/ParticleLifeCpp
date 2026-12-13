@@ -31,7 +31,7 @@ class CameraController : public Object {
 	CameraController &operator=(const CameraController &other) = default;
 	~CameraController() noexcept override = default;
 
-	CameraController &update(bool mouseOverUI);
+	CameraController &update(bool mouseOverUI, bool keyboardOverUI);
 	CameraController &fitTo(raylib::Vector2 worldSize);
 	CameraController &begin();
 	CameraController &end();

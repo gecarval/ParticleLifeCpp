@@ -39,10 +39,11 @@ int main(void) {
 	CameraController camera;
 	Interface		 interface(world, camera, initialParticles);
 
+	SetExitKey(KEY_NULL);
 	camera.fitTo(world.getSize());
 	while (!window.ShouldClose()) {
 		const bool mouseOverUI = interface.update();
-		camera.update(mouseOverUI);
+		camera.update(mouseOverUI, interface.isTyping());
 		world.update();
 		Draw(window, camera, world, sprites, interface);
 	}

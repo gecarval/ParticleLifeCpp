@@ -47,6 +47,7 @@ class Interface : public Object {
 	bool			 update();
 	const Interface &draw() const;
 	bool			 isDebugView() const noexcept;
+	bool			 isTyping() const noexcept;
 
 	std::string_view className() const noexcept override;
 };

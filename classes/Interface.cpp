@@ -85,7 +85,7 @@ bool Interface::update() {
 	bool				  mouseOverUI = _menu.update(mouse);
 	if (!mouseOverUI) mouseOverUI = _settings.update(mouse);
 	if (!mouseOverUI && rightClicked(mouse)) _menu.open(mouse);
-	handleShortcuts();
+	if (!isTyping()) handleShortcuts();
 	return mouseOverUI;
 }
 
@@ -98,6 +98,10 @@ const Interface &Interface::draw() const {
 
 bool Interface::isDebugView() const noexcept {
 	return _debugView;
+}
+
+bool Interface::isTyping() const noexcept {
+	return _settings.isTyping();
 }
 
 Interface &Interface::handleShortcuts() {

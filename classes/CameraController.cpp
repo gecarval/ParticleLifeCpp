@@ -12,14 +12,17 @@ CameraController::CameraController() : _camera() {
 	_camera.SetZoom(1.0f);
 }
 
-CameraController &CameraController::update(bool mouseOverUI) {
+CameraController &CameraController::update(bool mouseOverUI,
+										   bool keyboardOverUI) {
 	const float dt = GetFrameTime();
 	if (!mouseOverUI) {
 		panWithMouse();
 		zoomWithMouse();
 	}
-	panWithKeyboard(dt);
-	zoomWithKeyboard(dt);
+	if (!keyboardOverUI) {
+		panWithKeyboard(dt);
+		zoomWithKeyboard(dt);
+	}
 	return *this;
 }
 

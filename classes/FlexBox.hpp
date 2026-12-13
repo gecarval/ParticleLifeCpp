@@ -43,6 +43,7 @@ class FlexBox : public UI {
 	bool	 update(raylib::Vector2 mouse) override;
 	void	 draw() const override;
 	FlexBox &setPosition(raylib::Vector2 position) override;
+	bool	 isTyping() const noexcept override;
 
 	std::string_view className() const noexcept override;
 };

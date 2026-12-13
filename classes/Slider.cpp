@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdlib>
 
 Slider::Slider(const std::string &label, float min, float max, float step,
 			   const std::function<float()>		&getValue,
@@ -9,7 +10,7 @@ Slider::Slider(const std::string &label, float min, float max, float step,
 	: UI(raylib::Rectangle(0, 0, size.x, size.y)), _label(label),
 	  _min(std::min(min, max)), _max(std::max(min, max)), _step(step),
 	  _getValue(getValue), _setValue(setValue), _hovered(false),
-	  _dragging(false) {
+	  _valueHovered(false), _dragging(false), _editing(false) {
 }
 
 float Slider::valueAt(float mouseX) const noexcept {
@@ -26,32 +27,117 @@ int Slider::decimals() const noexcept {
 	return 2;
 }
 
+std::string Slider::formatValue(float value) const {
+	std::string		  text = TextFormat("%.3f", value);
+	const std::size_t dot = text.find('.');
+	const std::size_t minLength = dot + 1 + decimals();
+	while (text.size() > minLength && text.back() == '0') text.pop_back();
+	if (text.back() == '.') text.pop_back();
+	return text;
+}
+
+raylib::Rectangle Slider::valueBox() const noexcept {
+	return raylib::Rectangle(_bounds.x + _bounds.width - _valueBoxWidth,
+							 _bounds.y - 2.0f, _valueBoxWidth,
+							 _fontSize + 4.0f);
+}
+
+bool Slider::acceptsCharacter(int character) const noexcept {
+	if (character >= '0' && character <= '9') return true;
+	if (character == '.') return _input.find('.') == std::string::npos;
+	if (character == '-') return _input.empty();
+	return false;
+}
+
+Slider &Slider::startEditing() {
+	_editing = true;
+	_dragging = false;
+	_input = formatValue(getValue());
+	return *this;
+}
+
+Slider &Slider::stopEditing() noexcept {
+	_editing = false;
+	return *this;
+}
+
+Slider &Slider::applyInput() {
+	char	   *end = nullptr;
+	const float typed = std::strtof(_input.c_str(), &end);
+	const bool	isNumber = end != _input.c_str();
+	if (isNumber && _setValue) {
+		_setValue(typed);
+		const float applied = getValue();
+		_min = std::min(_min, applied);
+		_max = std::max(_max, applied);
+	}
+	return stopEditing();
+}
+
+Slider &Slider::handleTyping(raylib::Vector2 mouse) {
+	const bool clickedAway = IsMouseButtonPressed(MOUSE_BUTTON_LEFT) &&
+							 !CheckCollisionPointRec(mouse, valueBox());
+	if (clickedAway || IsKeyPressed(KEY_ESCAPE)) return stopEditing();
+	if (IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_KP_ENTER))
+		return applyInput();
+	if (IsKeyPressed(KEY_BACKSPACE) && !_input.empty()) _input.pop_back();
+	for (int character = GetCharPressed(); character != 0;
+		 character = GetCharPressed())
+		if (acceptsCharacter(character))
+			_input.push_back(static_cast<char>(character));
+	return *this;
+}
+
 bool Slider::update(raylib::Vector2 mouse) {
 	if (!_visible) return false;
 	_hovered = contains(mouse);
-	if (_hovered && IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) _dragging = true;
+	_valueHovered = CheckCollisionPointRec(mouse, valueBox());
+	if (_editing) {
+		handleTyping(mouse);
+		return true;
+	}
+
+	const bool pressed = IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
+	if (pressed && _valueHovered) {
+		startEditing();
+		return true;
+	}
+	if (pressed && _hovered) _dragging = true;
 	if (!IsMouseButtonDown(MOUSE_BUTTON_LEFT)) _dragging = false;
 	if (_dragging && _setValue) _setValue(valueAt(mouse.x));
 	return _hovered || _dragging;
+}
+
+const Slider &Slider::drawValue(float value) const {
+	const raylib::Rectangle box = valueBox();
+	const std::string		text = _editing ? _input + "_" : formatValue(value);
+	const int				textWidth = MeasureText(text.c_str(), _fontSize);
+	const int textX = static_cast<int>(box.x + box.width) - textWidth;
+	const int textY = static_cast<int>(_bounds.y);
+
+	if (_editing) {
+		DrawRectangleRec(box, _idleColor);
+		DrawRectangleLinesEx(box, 1.0f, _activeColor);
+	} else if (_valueHovered) {
+		DrawRectangleLinesEx(box, 1.0f, _borderColor);
+	}
+	DrawText(text.c_str(), textX - 3, textY, _fontSize, _textColor);
+	return *this;
 }
 
 void Slider::draw() const {
 	if (!_visible) return;
 	const float value = getValue();
 	const float ratio = (_max > _min) ? (value - _min) / (_max - _min) : 0.0f;
-	const int	textY = static_cast<int>(_bounds.y);
 
-	DrawText(_label.c_str(), static_cast<int>(_bounds.x), textY, _fontSize,
-			 _textColor);
-	const char *valueText = TextFormat("%.*f", decimals(), value);
-	const int	valueWidth = MeasureText(valueText, _fontSize);
-	DrawText(valueText,
-			 static_cast<int>(_bounds.x + _bounds.width) - valueWidth, textY,
-			 _fontSize, _textColor);
+	DrawText(_label.c_str(), static_cast<int>(_bounds.x),
+			 static_cast<int>(_bounds.y), _fontSize, _textColor);
+	drawValue(value);
 
 	const raylib::Rectangle track(_bounds.x, _bounds.y + _trackOffset,
 								  _bounds.width, _trackHeight);
-	const raylib::Rectangle filled(track.x, track.y, track.width * ratio,
+	const raylib::Rectangle filled(track.x, track.y,
+								   track.width * std::clamp(ratio, 0.0f, 1.0f),
 								   track.height);
 	DrawRectangleRec(track, _idleColor);
 	DrawRectangleRec(filled, _activeColor);
@@ -61,6 +147,10 @@ void Slider::draw() const {
 	const raylib::Color	  knobColor =
 		(_hovered || _dragging) ? _textColor : _borderColor;
 	DrawCircleV(knob, _knobRadius, knobColor);
+}
+
+bool Slider::isTyping() const noexcept {
+	return _editing;
 }
 
 float Slider::getValue() const {
