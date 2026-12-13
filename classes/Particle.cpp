@@ -39,8 +39,8 @@ float Particle::_repulsionDistSqr = 20.0f * 20.0f;
 float Particle::_repulsionForce = 1.0f;
 float Particle::_radius = 10.0f;
 float Particle::_coreDistSqr = 10.0f * 10.0f;
-float Particle::_attractionRange = 15.0f;
-float Particle::_attractionDistSqr = (15.0f * 10.0f) * (15.0f * 10.0f);
+float Particle::_attractionDistance = 150.0f;
+float Particle::_attractionDistSqr = 150.0f * 150.0f;
 float Particle::_forceScale = 50.0f;
 
 Particle::Particle(raylib::Vector2 pos, raylib::Vector2 vel,
@@ -171,34 +171,25 @@ void Particle::setRepulsionForce(float force) noexcept {
 	_repulsionForce = force;
 }
 
-void Particle::updateRadiusDependents() noexcept {
-	const float attractionDistance = _attractionRange * _radius;
-	_attractionDistSqr = attractionDistance * attractionDistance;
-	_coreDistSqr = _radius * _radius;
-}
-
 float Particle::getRadius() noexcept {
 	return _radius;
 }
 
 void Particle::setRadius(float radius) noexcept {
 	_radius = std::clamp(radius, _minRadius, _maxRadius);
-	updateRadiusDependents();
+	_coreDistSqr = _radius * _radius;
 	if (_repulsionDistance < _radius) setRepulsionDistance(_radius);
-}
-
-float Particle::getAttractionRange() noexcept {
-	return _attractionRange;
-}
-
-void Particle::setAttractionRange(float radii) noexcept {
-	if (radii < 0.0f) radii = 0.0f;
-	_attractionRange = radii;
-	updateRadiusDependents();
+	if (_attractionDistance < _radius) setAttractionDistance(_radius);
 }
 
 float Particle::getAttractionDistance() noexcept {
-	return _attractionRange * _radius;
+	return _attractionDistance;
+}
+
+void Particle::setAttractionDistance(float distance) noexcept {
+	if (distance < _radius) distance = _radius;
+	_attractionDistance = distance;
+	_attractionDistSqr = distance * distance;
 }
 
 float Particle::getForceScale() noexcept {

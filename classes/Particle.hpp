@@ -35,13 +35,12 @@ class Particle {
 	static float		   _repulsionDistance;
 	static float		   _repulsionDistSqr;
 	static float		   _repulsionForce;
-	static float		   _attractionRange;
+	static float		   _attractionDistance;
 	static float		   _attractionDistSqr;
 	static float		   _forceScale;
 
 	static bool	 isInsideAttractionRadius(float distSqr) noexcept;
 	static float scaledInverseDistanceCubed(float distSqr) noexcept;
-	static void	 updateRadiusDependents() noexcept;
 
   public:
 	Particle(raylib::Vector2 pos = raylib::Vector2::Zero(),
@@ -82,9 +81,8 @@ class Particle {
 	static void	 setRepulsionForce(float force) noexcept;
 	static float getRadius() noexcept;
 	static void	 setRadius(float radius) noexcept;
-	static float getAttractionRange() noexcept;
-	static void	 setAttractionRange(float radii) noexcept;
 	static float getAttractionDistance() noexcept;
+	static void	 setAttractionDistance(float distance) noexcept;
 	static float getForceScale() noexcept;
 	static void	 setForceScale(float scale) noexcept;
 };

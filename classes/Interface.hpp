@@ -21,6 +21,7 @@ class Interface : public Object {
 	bool			  _debugView;
 	std::size_t		  _spawnCount;
 	raylib::Vector2	  _rightPressPosition;
+	Slider			 *_attractionSlider;
 	Slider			 *_repulsionSlider;
 
 	static constexpr float _rightClickMaxDrag = 5.0f;
