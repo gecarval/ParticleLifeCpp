@@ -7,19 +7,15 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
-#include <iterator>
 
 class Particle {
   public:
-	static constexpr raylib::Color _palette[] = {RED, GREEN, BLUE, YELLOW};
-	static constexpr std::size_t   _numColors = std::size(_palette);
+	static constexpr std::size_t _minColors = 1;
+	static constexpr std::size_t _maxColors = 32;
 
+	using Palette = std::array<raylib::Color, _maxColors>;
 	using AttractionTable =
-		std::array<std::array<float, _numColors>, _numColors>;
-
-	static AttractionTable _attractionTable;
-	static constexpr float _repulsionDistance = 20.0f;
-	static constexpr float _repulsionForce = 1.0f;
+		std::array<std::array<float, _maxColors>, _maxColors>;
 
   private:
 	raylib::Vector2		   _pos;
@@ -28,8 +24,13 @@ class Particle {
 	std::uint8_t		   _type;
 	static constexpr float _r = 10.0f;
 	static constexpr float _minDistSqr = 1e-8f;
-	static constexpr float _repulsionDistSqr =
-		_repulsionDistance * _repulsionDistance;
+
+	static std::size_t	   _numColors;
+	static Palette		   _palette;
+	static AttractionTable _attractionTable;
+	static float		   _repulsionDistance;
+	static float		   _repulsionDistSqr;
+	static float		   _repulsionForce;
 
   public:
 	Particle(raylib::Vector2 pos = raylib::Vector2::Zero(),
@@ -48,6 +49,20 @@ class Particle {
 	Particle	   &applyFriction(const float strength = 0.1f) noexcept;
 	Particle	   &update() noexcept;
 	const Particle &draw() const noexcept;
+
+	static std::size_t	 getNumColors() noexcept;
+	static void			 setNumColors(std::size_t count) noexcept;
+	static raylib::Color getColor(std::size_t index) noexcept;
+	static void	 setColor(std::size_t index, raylib::Color color) noexcept;
+	static float getAttraction(std::size_t from, std::size_t to) noexcept;
+	static void	 setAttraction(std::size_t from, std::size_t to,
+							   float value) noexcept;
+	static void	 randomizeAttraction(float min = -1.0f,
+									 float max = 1.0f) noexcept;
+	static float getRepulsionDistance() noexcept;
+	static void	 setRepulsionDistance(float distance) noexcept;
+	static float getRepulsionForce() noexcept;
+	static void	 setRepulsionForce(float force) noexcept;
 };
 
 #endif // PARTICLE_HPP

@@ -1,19 +1,41 @@
 #include "Particle.hpp"
 
 #include <cmath>
+#include <random>
 #include <type_traits>
 
 static_assert(std::is_trivially_copyable_v<Particle>,
 			  "Particle must stay trivially copyable for performance");
-static_assert(Particle::_numColors <= 256,
+static_assert(Particle::_maxColors <= 256,
 			  "Particle::_type is a uint8_t index into the palette");
 
-Particle::AttractionTable Particle::_attractionTable = {{
-	{0.5f, -0.3f, 0.2f, 0.0f},
-	{0.4f, 0.6f, -0.5f, 0.1f},
-	{-0.2f, 0.3f, 0.4f, -0.6f},
-	{0.1f, -0.4f, 0.5f, 0.3f},
-}};
+static Particle::Palette makeDefaultPalette() noexcept {
+	Particle::Palette palette{};
+	for (std::size_t i = 0; i < palette.size(); ++i) {
+		const float hue = std::fmod(static_cast<float>(i) * 137.508f, 360.0f);
+		palette[i] = raylib::Color(::ColorFromHSV(hue, 0.85f, 0.95f));
+	}
+	return palette;
+}
+
+static Particle::AttractionTable makeRandomAttractionTable(float min,
+														   float max) noexcept {
+	static std::mt19937					  engine{std::random_device{}()};
+	std::uniform_real_distribution<float> dist(std::fmin(min, max),
+											   std::fmax(min, max));
+	Particle::AttractionTable			  table;
+	for (auto &row : table)
+		for (float &value : row) value = dist(engine);
+	return table;
+}
+
+std::size_t				  Particle::_numColors = 4;
+Particle::Palette		  Particle::_palette = makeDefaultPalette();
+Particle::AttractionTable Particle::_attractionTable =
+	makeRandomAttractionTable(-1.0f, 1.0f);
+float Particle::_repulsionDistance = 20.0f;
+float Particle::_repulsionDistSqr = 20.0f * 20.0f;
+float Particle::_repulsionForce = 1.0f;
 
 Particle::Particle(raylib::Vector2 pos, raylib::Vector2 vel,
 				   raylib::Vector2 acc, std::uint8_t type) noexcept
@@ -65,4 +87,55 @@ Particle &Particle::update() noexcept {
 const Particle &Particle::draw() const noexcept {
 	_pos.DrawCircle(_r, _palette[_type]);
 	return *this;
+}
+
+std::size_t Particle::getNumColors() noexcept {
+	return _numColors;
+}
+
+void Particle::setNumColors(std::size_t count) noexcept {
+	if (count < _minColors) count = _minColors;
+	if (count > _maxColors) count = _maxColors;
+	_numColors = count;
+}
+
+raylib::Color Particle::getColor(std::size_t index) noexcept {
+	return _palette[index % _maxColors];
+}
+
+void Particle::setColor(std::size_t index, raylib::Color color) noexcept {
+	if (index < _maxColors) _palette[index] = color;
+}
+
+float Particle::getAttraction(std::size_t from, std::size_t to) noexcept {
+	if (from >= _maxColors || to >= _maxColors) return 0.0f;
+	return _attractionTable[from][to];
+}
+
+void Particle::setAttraction(std::size_t from, std::size_t to,
+							 float value) noexcept {
+	if (from < _maxColors && to < _maxColors)
+		_attractionTable[from][to] = value;
+}
+
+void Particle::randomizeAttraction(float min, float max) noexcept {
+	_attractionTable = makeRandomAttractionTable(min, max);
+}
+
+float Particle::getRepulsionDistance() noexcept {
+	return _repulsionDistance;
+}
+
+void Particle::setRepulsionDistance(float distance) noexcept {
+	if (distance < 0.0f) distance = 0.0f;
+	_repulsionDistance = distance;
+	_repulsionDistSqr = distance * distance;
+}
+
+float Particle::getRepulsionForce() noexcept {
+	return _repulsionForce;
+}
+
+void Particle::setRepulsionForce(float force) noexcept {
+	_repulsionForce = force;
 }
