@@ -5,10 +5,25 @@
 
 static_assert(std::is_trivially_copyable_v<Particle>,
 			  "Particle must stay trivially copyable for performance");
+static_assert(Particle::_numColors <= 256,
+			  "Particle::_type is a uint8_t index into the palette");
+
+Particle::AttractionTable Particle::_attractionTable = {{
+	{0.5f, -0.3f, 0.2f, 0.0f},
+	{0.4f, 0.6f, -0.5f, 0.1f},
+	{-0.2f, 0.3f, 0.4f, -0.6f},
+	{0.1f, -0.4f, 0.5f, 0.3f},
+}};
 
 Particle::Particle(raylib::Vector2 pos, raylib::Vector2 vel,
-				   raylib::Vector2 acc, raylib::Color color) noexcept
-	: _pos(pos), _vel(vel), _acc(acc), _color(color) {
+				   raylib::Vector2 acc, std::uint8_t type) noexcept
+	: _pos(pos), _vel(vel), _acc(acc), _type(type % _numColors) {
+}
+
+float Particle::getAttractionForce(const Particle &other) const noexcept {
+	if ((other._pos - _pos).LengthSqr() < _repulsionDistSqr)
+		return -_repulsionForce;
+	return _attractionTable[_type][other._type];
 }
 
 Particle &Particle::attract(const Particle &other) noexcept {
@@ -48,6 +63,6 @@ Particle &Particle::update() noexcept {
 }
 
 const Particle &Particle::draw() const noexcept {
-	_pos.DrawCircle(_r, _color);
+	_pos.DrawCircle(_r, _palette[_type]);
 	return *this;
 }
