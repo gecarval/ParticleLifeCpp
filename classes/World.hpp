@@ -1,0 +1,49 @@
+#ifndef WORLD_HPP
+#define WORLD_HPP
+
+#include "Object.hpp"
+#include "Particle.hpp"
+#include "SpatialGrid.hpp"
+#include "Vector2.hpp"
+
+#include <cstddef>
+#include <random>
+#include <string_view>
+#include <vector>
+
+class World : public Object {
+  private:
+	raylib::Vector2		  _size;
+	std::vector<Particle> _particles;
+	SpatialGrid			  _grid;
+	float				  _friction;
+	std::mt19937		  _rng;
+
+	raylib::Vector2 wrappedDelta(raylib::Vector2 from,
+								 raylib::Vector2 to) const noexcept;
+	World		   &computeForces() noexcept;
+	World		   &computeForcesSmallGrid() noexcept;
+	World		   &integrate() noexcept;
+
+  public:
+	explicit World(raylib::Vector2 size, std::size_t count = 0);
+	World(World &&other) noexcept = default;
+	World(const World &other) = default;
+	World &operator=(World &&other) noexcept = default;
+	World &operator=(const World &other) = default;
+	~World() noexcept override = default;
+
+	World		&spawn(std::size_t count);
+	World		&clear() noexcept;
+	World		&update();
+	const World &draw() const noexcept;
+
+	raylib::Vector2 getSize() const noexcept;
+	std::size_t		getParticleCount() const noexcept;
+	float			getFriction() const noexcept;
+	World		   &setFriction(float friction) noexcept;
+
+	std::string_view className() const noexcept override;
+};
+
+#endif // WORLD_HPP

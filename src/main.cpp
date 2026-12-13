@@ -1,6 +1,7 @@
 #include "Camera2D.hpp"
 #include "Vector2.hpp"
 #include "Window.hpp"
+#include "World.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -67,14 +68,18 @@ void Input(raylib::Window &window, raylib::Camera2D &camera) {
 	ZoomWithKeyboard(window, camera, dt);
 }
 
-void Update([[maybe_unused]] raylib::Window	  &window,
-			[[maybe_unused]] raylib::Camera2D &camera) {
+void Update(World &world) {
+	world.update();
 }
 
-void Draw(raylib::Window &window, raylib::Camera2D &camera) {
+void Draw(raylib::Window &window, raylib::Camera2D &camera,
+		  const World &world) {
+	const raylib::Vector2 size = world.getSize();
 	window.BeginDrawing().ClearBackground();
 	camera.BeginMode();
-	DrawRectangleLines(0, 0, window.GetWidth(), window.GetHeight(), DARKGRAY);
+	world.draw();
+	DrawRectangleLines(0, 0, static_cast<int>(size.x), static_cast<int>(size.y),
+					   DARKGRAY);
 	camera.EndMode();
 	window.EndDrawing();
 }
@@ -86,11 +91,12 @@ int main(void) {
 	raylib::Window	 window(width, height, title);
 	raylib::Camera2D camera(raylib::Vector2(width / 2, height / 2),
 							raylib::Vector2(width / 2, height / 2));
+	World			 world(raylib::Vector2(width, height), 2000);
 
 	while (!window.ShouldClose()) {
 		Input(window, camera);
-		Update(window, camera);
-		Draw(window, camera);
+		Update(world);
+		Draw(window, camera, world);
 	}
 	return (0);
 }
