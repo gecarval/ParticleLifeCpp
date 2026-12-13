@@ -68,6 +68,11 @@ float Slider::getValue() const {
 	return _getValue();
 }
 
+Slider &Slider::setMin(float min) noexcept {
+	_min = std::min(min, _max);
+	return *this;
+}
+
 std::string_view Slider::className() const noexcept {
 	return "Slider";
 }

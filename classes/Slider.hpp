@@ -39,7 +39,8 @@ class Slider : public UI {
 	bool update(raylib::Vector2 mouse) override;
 	void draw() const override;
 
-	float getValue() const;
+	float	getValue() const;
+	Slider &setMin(float min) noexcept;
 
 	std::string_view className() const noexcept override;
 };
