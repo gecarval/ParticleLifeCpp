@@ -10,23 +10,32 @@
 #include "World.hpp"
 
 #include <cstddef>
+#include <string>
 #include <string_view>
+#include <vector>
 
 class Interface : public Object {
   private:
-	World			 &_world;
-	CameraController &_camera;
-	FlexBox			  _settings;
-	ContextMenu		  _menu;
-	bool			  _debugView;
-	std::size_t		  _spawnCount;
-	raylib::Vector2	  _rightPressPosition;
-	Slider			 *_attractionSlider;
-	Slider			 *_repulsionSlider;
+	World				  &_world;
+	CameraController	  &_camera;
+	FlexBox				   _settings;
+	ContextMenu			   _menu;
+	bool				   _debugView;
+	std::size_t			   _spawnCount;
+	raylib::Vector2		   _rightPressPosition;
+	Slider				  *_attractionSlider;
+	Slider				  *_repulsionSlider;
+	std::vector<FlexBox *> _pages;
 
 	static constexpr float _rightClickMaxDrag = 5.0f;
 
 	Interface &buildSettingsPanel();
+	FlexBox	  &addPage();
+	Interface &buildParticlesPage(FlexBox &page);
+	Interface &buildForcesPage(FlexBox &page);
+	Interface &buildWorldPage(FlexBox &page);
+	Interface &buildTablePage(FlexBox &page);
+	Interface &showPage(std::size_t index);
 	Interface &buildContextMenu();
 	Interface &handleShortcuts();
 	bool	   rightClicked(raylib::Vector2 mouse);

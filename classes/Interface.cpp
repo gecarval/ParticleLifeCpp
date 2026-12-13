@@ -1,8 +1,10 @@
 #include "Interface.hpp"
 
+#include "AttractionMatrix.hpp"
 #include "Button.hpp"
 #include "Particle.hpp"
 #include "Slider.hpp"
+#include "TabBar.hpp"
 
 Interface::Interface(World &world, CameraController &camera,
 					 std::size_t spawnCount)
@@ -15,57 +17,95 @@ Interface::Interface(World &world, CameraController &camera,
 }
 
 Interface &Interface::buildSettingsPanel() {
-	_settings.add<Slider>(
-		"Colors", 1, Particle::_maxColors, 1,
+	const std::vector<std::string> tabs = {"Particles", "Forces", "World",
+										   "Table"};
+	_settings.add<TabBar>(tabs, [this](std::size_t index) { showPage(index); });
+	buildParticlesPage(addPage());
+	buildForcesPage(addPage());
+	buildWorldPage(addPage());
+	buildTablePage(addPage());
+	return showPage(0);
+}
+
+FlexBox &Interface::addPage() {
+	FlexBox &page = _settings.add<FlexBox>("", raylib::Vector2::Zero(),
+										   FlexBox::Direction::Column, 0.0f);
+	_pages.push_back(&page);
+	return page;
+}
+
+Interface &Interface::showPage(std::size_t index) {
+	for (std::size_t i = 0; i < _pages.size(); ++i)
+		_pages[i]->setVisible(i == index);
+	_settings.layout();
+	return *this;
+}
+
+Interface &Interface::buildParticlesPage(FlexBox &page) {
+	page.add<Slider>(
+		"Particle types", 1, Particle::_maxColors, 1,
 		[] { return static_cast<float>(Particle::getNumColors()); },
 		[](float value) {
 			Particle::setNumColors(static_cast<std::size_t>(value));
 		});
-	_settings.add<Slider>(
-		"Particle radius", 1, 50, 0.5f, [] { return Particle::getRadius(); },
+	page.add<Slider>(
+		"Particle size", 1, 50, 0.5f, [] { return Particle::getRadius(); },
 		[this](float value) {
 			Particle::setRadius(value);
 			_attractionSlider->setMin(Particle::getRadius());
 			_repulsionSlider->setMin(Particle::getRadius());
 		});
-	_attractionSlider = &_settings.add<Slider>(
-		"Attraction radius", Particle::getRadius(), 500, 1,
+	page.add<Slider>(
+		"Particle count", 100, 20000, 100,
+		[this] { return static_cast<float>(_spawnCount); },
+		[this](float value) { _spawnCount = static_cast<std::size_t>(value); });
+	page.add<Button>("Respawn particles", [this] { respawn(); });
+	return *this;
+}
+
+Interface &Interface::buildForcesPage(FlexBox &page) {
+	page.add<Slider>(
+		"Force strength", 0, 500, 1, [] { return Particle::getForceScale(); },
+		[](float value) { Particle::setForceScale(value); });
+	_attractionSlider = &page.add<Slider>(
+		"Attraction range", Particle::getRadius(), 500, 1,
 		[] { return Particle::getAttractionDistance(); },
 		[](float value) { Particle::setAttractionDistance(value); });
-	_repulsionSlider = &_settings.add<Slider>(
-		"Repulsion distance", Particle::getRadius(), 100, 1,
+	_repulsionSlider = &page.add<Slider>(
+		"Repulsion range", Particle::getRadius(), 100, 1,
 		[] { return Particle::getRepulsionDistance(); },
 		[](float value) { Particle::setRepulsionDistance(value); });
-	_settings.add<Slider>(
-		"Repulsion force", 0, 10, 0.1f,
+	page.add<Slider>(
+		"Repulsion strength", 0, 10, 0.1f,
 		[] { return Particle::getRepulsionForce(); },
 		[](float value) { Particle::setRepulsionForce(value); });
-	_settings.add<Slider>(
-		"Force scale", 0, 500, 1, [] { return Particle::getForceScale(); },
-		[](float value) { Particle::setForceScale(value); });
-	_settings.add<Slider>(
+	page.add<Slider>(
 		"Friction", 0, 1, 0.01f, [this] { return _world.getFriction(); },
 		[this](float value) { _world.setFriction(value); });
-	_settings.add<Slider>(
+	return *this;
+}
+
+Interface &Interface::buildWorldPage(FlexBox &page) {
+	page.add<Slider>(
 		"World width", 500, 10000, 100, [this] { return _world.getSize().x; },
 		[this](float value) {
 			_world.setSize(raylib::Vector2(value, _world.getSize().y));
 		});
-	_settings.add<Slider>(
+	page.add<Slider>(
 		"World height", 500, 10000, 100, [this] { return _world.getSize().y; },
 		[this](float value) {
 			_world.setSize(raylib::Vector2(_world.getSize().x, value));
 		});
-	_settings.add<Slider>(
-		"Particles (on respawn)", 100, 20000, 100,
-		[this] { return static_cast<float>(_spawnCount); },
-		[this](float value) { _spawnCount = static_cast<std::size_t>(value); });
+	page.add<Button>("Fit camera to world",
+					 [this] { _camera.fitTo(_world.getSize()); });
+	page.add<Button>("Toggle debug view (F3)", [this] { toggleDebugView(); });
+	return *this;
+}
 
-	_settings.add<Button>("Randomize attraction",
-						  [] { Particle::randomizeAttraction(); });
-	_settings.add<Button>("Respawn particles", [this] { respawn(); });
-	_settings.add<Button>("Toggle debug view (F3)",
-						  [this] { toggleDebugView(); });
+Interface &Interface::buildTablePage(FlexBox &page) {
+	page.add<AttractionMatrix>();
+	page.add<Button>("Randomize attraction",
+					 [] { Particle::randomizeAttraction(); });
 	return *this;
 }
 
