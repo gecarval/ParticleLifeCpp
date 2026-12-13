@@ -27,7 +27,8 @@ CLASS_SRC := $(CLASS_DIR)/Object.cpp \
              $(CLASS_DIR)/Particle.cpp \
              $(CLASS_DIR)/SpatialGrid.cpp \
              $(CLASS_DIR)/World.cpp \
-             $(CLASS_DIR)/UI.cpp
+             $(CLASS_DIR)/UI.cpp \
+             $(CLASS_DIR)/Button.cpp
 
 SRC := $(SRC_DIR)/main.cpp
 
@@ -41,7 +42,8 @@ HEADERS := $(INCLUDE_DIR)/json.hpp \
 		   $(CLASS_DIR)/Particle.hpp \
 		   $(CLASS_DIR)/SpatialGrid.hpp \
 		   $(CLASS_DIR)/World.hpp \
-		   $(CLASS_DIR)/UI.hpp
+		   $(CLASS_DIR)/UI.hpp \
+		   $(CLASS_DIR)/Button.hpp
 
 # Include paths
 INC_FLAGS := -I$(CLASS_DIR) \
