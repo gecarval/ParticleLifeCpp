@@ -30,7 +30,8 @@ CLASS_SRC := $(CLASS_DIR)/Object.cpp \
              $(CLASS_DIR)/UI.cpp \
              $(CLASS_DIR)/Button.cpp \
              $(CLASS_DIR)/Slider.cpp \
-             $(CLASS_DIR)/FlexBox.cpp
+             $(CLASS_DIR)/FlexBox.cpp \
+             $(CLASS_DIR)/ContextMenu.cpp
 
 SRC := $(SRC_DIR)/main.cpp
 
@@ -47,7 +48,8 @@ HEADERS := $(INCLUDE_DIR)/json.hpp \
 		   $(CLASS_DIR)/UI.hpp \
 		   $(CLASS_DIR)/Button.hpp \
 		   $(CLASS_DIR)/Slider.hpp \
-		   $(CLASS_DIR)/FlexBox.hpp
+		   $(CLASS_DIR)/FlexBox.hpp \
+		   $(CLASS_DIR)/ContextMenu.hpp
 
 # Include paths
 INC_FLAGS := -I$(CLASS_DIR) \
