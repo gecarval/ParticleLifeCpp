@@ -1,0 +1,57 @@
+#ifndef FLEXBOX_HPP
+#define FLEXBOX_HPP
+
+#include "UI.hpp"
+
+#include <memory>
+#include <string>
+#include <string_view>
+#include <utility>
+#include <vector>
+
+class FlexBox : public UI {
+  public:
+	enum class Direction { Column, Row };
+
+  private:
+	std::string						 _title;
+	Direction						 _direction;
+	float							 _padding;
+	float							 _gap;
+	std::vector<std::unique_ptr<UI>> _children;
+	bool							 _dragging;
+	raylib::Vector2					 _dragOffset;
+
+	static constexpr float _titleHeight = 24.0f;
+
+	raylib::Rectangle titleBar() const noexcept;
+	FlexBox			 &layout();
+
+  public:
+	FlexBox(const std::string &title, raylib::Vector2 position,
+			Direction direction = Direction::Column, float padding = 10.0f,
+			float gap = 8.0f);
+	FlexBox(FlexBox &&other) noexcept = default;
+	FlexBox(const FlexBox &other) = delete;
+	FlexBox &operator=(FlexBox &&other) noexcept = default;
+	FlexBox &operator=(const FlexBox &other) = delete;
+	~FlexBox() noexcept override = default;
+
+	template <typename T, typename... Args> T &add(Args &&...args);
+	FlexBox									  &add(std::unique_ptr<UI> child);
+
+	bool	 update(raylib::Vector2 mouse) override;
+	void	 draw() const override;
+	FlexBox &setPosition(raylib::Vector2 position) override;
+
+	std::string_view className() const noexcept override;
+};
+
+template <typename T, typename... Args> T &FlexBox::add(Args &&...args) {
+	std::unique_ptr<T> child = std::make_unique<T>(std::forward<Args>(args)...);
+	T				  &added = *child;
+	add(std::move(child));
+	return added;
+}
+
+#endif // FLEXBOX_HPP
