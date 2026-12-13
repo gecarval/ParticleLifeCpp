@@ -2,8 +2,10 @@
 
 #include <algorithm>
 
-static constexpr raylib::Color debugRadiusColor =
+static constexpr raylib::Color debugAttractionRadiusColor =
 	raylib::Color(255, 255, 255, 40);
+static constexpr raylib::Color debugRepulsionRadiusColor =
+	raylib::Color(230, 41, 55, 60);
 static constexpr raylib::Color debugAttractColor =
 	raylib::Color(0, 228, 48, 160);
 static constexpr raylib::Color debugRepelColor =
@@ -167,12 +169,15 @@ const World &World::draw(const ParticleSprites &sprites) const noexcept {
 
 const World &World::drawDebug(const ParticleSprites &sprites) const noexcept {
 	if (!_gridIsValid) return *this;
-	const float radius = Particle::getAttractionDistance();
+	const float attractionRadius = Particle::getAttractionDistance();
+	const float repulsionRadius = Particle::getRepulsionDistance();
 
 	for (std::size_t i = 0; i < _particles.size(); ++i) {
 		const Particle		 &particle = _particles[i];
 		const raylib::Vector2 position = particle.getPosition();
-		sprites.drawRing(position, radius, debugRadiusColor);
+		sprites.drawRing(position, attractionRadius,
+						 debugAttractionRadiusColor);
+		sprites.drawDisc(position, repulsionRadius, debugRepulsionRadiusColor);
 
 		forEachNeighbor(i, [&particle, position](const Particle &other,
 												 raylib::Vector2 direction,
