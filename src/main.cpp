@@ -12,9 +12,9 @@ int main(void) {
 	const raylib::Vector2 position(width / 2.0, height / 2.0);
 
 	while (!window.ShouldClose()) {
-		window.BeginDrawing().ClearBackground(raylib::Color::White());
+		window.BeginDrawing().ClearBackground(raylib::Color::Black());
 		raylib::DrawText("Hello World!", position.GetX(), position.GetY(), 16,
-						 raylib::Color::Black());
+						 raylib::Color::White());
 		window.EndDrawing();
 	}
 	return (0);
