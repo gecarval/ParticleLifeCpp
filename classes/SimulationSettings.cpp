@@ -1,0 +1,203 @@
+#include "SimulationSettings.hpp"
+
+#include "json.hpp"
+
+#include <algorithm>
+#include <cmath>
+#include <fstream>
+
+using Json = nlohmann::json;
+
+static SimulationSettings::Palette makeDefaultPalette() {
+	SimulationSettings::Palette palette{};
+	for (std::size_t i = 0; i < palette.size(); ++i) {
+		const float hue = std::fmod(static_cast<float>(i) * 137.508f, 360.0f);
+		palette[i] = raylib::Color(::ColorFromHSV(hue, 0.85f, 0.95f));
+	}
+	return palette;
+}
+
+static Json colorToJson(raylib::Color color) {
+	return Json::array({color.r, color.g, color.b, color.a});
+}
+
+static raylib::Color colorFromJson(const Json &value, raylib::Color fallback) {
+	if (!value.is_array() || value.size() != 4) return fallback;
+	return raylib::Color(
+		value[0].get<unsigned char>(), value[1].get<unsigned char>(),
+		value[2].get<unsigned char>(), value[3].get<unsigned char>());
+}
+
+SimulationSettings::SimulationSettings()
+	: _typeCount(4), _palette(makeDefaultPalette()), _radius(10.0f),
+	  _attractionDistance(150.0f), _repulsionDistance(20.0f), _friction(0.1f),
+	  _forces(), _rng(std::random_device{}()) {
+	_forces.attractionDistSqr = _attractionDistance * _attractionDistance;
+	_forces.repulsionDistSqr = _repulsionDistance * _repulsionDistance;
+	_forces.repulsionStrength = 1.0f;
+	_forces.coreDistSqr = _radius * _radius;
+	_forces.strength = 50.0f;
+	randomizeAttraction();
+}
+
+SimulationSettings &SimulationSettings::instance() {
+	static SimulationSettings settings;
+	return settings;
+}
+
+const SimulationSettings::Forces &
+SimulationSettings::getForces() const noexcept {
+	return _forces;
+}
+
+std::size_t SimulationSettings::getTypeCount() const noexcept {
+	return _typeCount;
+}
+
+void SimulationSettings::setTypeCount(std::size_t count) noexcept {
+	_typeCount = std::clamp(count, _minTypes, _maxTypes);
+}
+
+raylib::Color SimulationSettings::getColor(std::size_t type) const noexcept {
+	return _palette[type % _maxTypes];
+}
+
+void SimulationSettings::setColor(std::size_t	type,
+								  raylib::Color color) noexcept {
+	if (type < _maxTypes) _palette[type] = color;
+}
+
+float SimulationSettings::getAttraction(std::size_t from,
+										std::size_t to) const noexcept {
+	if (from >= _maxTypes || to >= _maxTypes) return 0.0f;
+	return _forces.attraction[from][to];
+}
+
+void SimulationSettings::setAttraction(std::size_t from, std::size_t to,
+									   float value) noexcept {
+	if (from < _maxTypes && to < _maxTypes)
+		_forces.attraction[from][to] = value;
+}
+
+void SimulationSettings::randomizeAttraction(float min, float max) {
+	std::uniform_real_distribution<float> random(std::min(min, max),
+												 std::max(min, max));
+	for (auto &row : _forces.attraction)
+		for (float &value : row) value = random(_rng);
+}
+
+float SimulationSettings::getRadius() const noexcept {
+	return _radius;
+}
+
+void SimulationSettings::setRadius(float radius) {
+	_radius = std::clamp(radius, _minRadius, _maxRadius);
+	_forces.coreDistSqr = _radius * _radius;
+	if (_attractionDistance < _radius) setAttractionDistance(_radius);
+	if (_repulsionDistance < _radius) setRepulsionDistance(_radius);
+	notifyRadiusChanged();
+}
+
+float SimulationSettings::getAttractionDistance() const noexcept {
+	return _attractionDistance;
+}
+
+void SimulationSettings::setAttractionDistance(float distance) noexcept {
+	_attractionDistance = std::max(distance, _radius);
+	_forces.attractionDistSqr = _attractionDistance * _attractionDistance;
+}
+
+float SimulationSettings::getRepulsionDistance() const noexcept {
+	return _repulsionDistance;
+}
+
+void SimulationSettings::setRepulsionDistance(float distance) noexcept {
+	_repulsionDistance = std::max(distance, _radius);
+	_forces.repulsionDistSqr = _repulsionDistance * _repulsionDistance;
+}
+
+float SimulationSettings::getRepulsionStrength() const noexcept {
+	return _forces.repulsionStrength;
+}
+
+void SimulationSettings::setRepulsionStrength(float strength) noexcept {
+	_forces.repulsionStrength = strength;
+}
+
+float SimulationSettings::getForceStrength() const noexcept {
+	return _forces.strength;
+}
+
+void SimulationSettings::setForceStrength(float strength) noexcept {
+	_forces.strength = std::max(strength, 0.0f);
+}
+
+float SimulationSettings::getFriction() const noexcept {
+	return _friction;
+}
+
+void SimulationSettings::setFriction(float friction) noexcept {
+	_friction = std::clamp(friction, 0.0f, 1.0f);
+}
+
+SimulationSettings &
+SimulationSettings::addRadiusListener(const RadiusListener &listener) {
+	if (listener) _radiusListeners.push_back(listener);
+	return *this;
+}
+
+SimulationSettings &SimulationSettings::notifyRadiusChanged() {
+	for (const RadiusListener &listener : _radiusListeners) listener(_radius);
+	return *this;
+}
+
+bool SimulationSettings::saveToFile(const std::string &path) const {
+	Json json;
+	json["typeCount"] = _typeCount;
+	json["radius"] = _radius;
+	json["attractionDistance"] = _attractionDistance;
+	json["repulsionDistance"] = _repulsionDistance;
+	json["repulsionStrength"] = _forces.repulsionStrength;
+	json["forceStrength"] = _forces.strength;
+	json["friction"] = _friction;
+	json["attraction"] = _forces.attraction;
+	json["palette"] = Json::array();
+	for (const raylib::Color &color : _palette)
+		json["palette"].push_back(colorToJson(color));
+
+	std::ofstream file(path);
+	if (!file) return false;
+	file << json.dump(2) << '\n';
+	return static_cast<bool>(file);
+}
+
+bool SimulationSettings::loadFromFile(const std::string &path) {
+	std::ifstream file(path);
+	if (!file) return false;
+	try {
+		const Json json = Json::parse(file);
+		setRadius(json.value("radius", _radius));
+		setTypeCount(json.value("typeCount", _typeCount));
+		setAttractionDistance(
+			json.value("attractionDistance", _attractionDistance));
+		setRepulsionDistance(
+			json.value("repulsionDistance", _repulsionDistance));
+		setRepulsionStrength(
+			json.value("repulsionStrength", _forces.repulsionStrength));
+		setForceStrength(json.value("forceStrength", _forces.strength));
+		setFriction(json.value("friction", _friction));
+		if (json.contains("attraction"))
+			_forces.attraction = json["attraction"].get<AttractionTable>();
+		if (json.contains("palette"))
+			for (std::size_t i = 0; i < _maxTypes && i < json["palette"].size();
+				 ++i)
+				_palette[i] = colorFromJson(json["palette"][i], _palette[i]);
+	} catch (const Json::exception &) {
+		return false;
+	}
+	return true;
+}
+
+std::string_view SimulationSettings::className() const noexcept {
+	return "SimulationSettings";
+}

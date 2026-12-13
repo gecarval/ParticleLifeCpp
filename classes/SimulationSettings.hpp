@@ -1,0 +1,90 @@
+#ifndef SIMULATIONSETTINGS_HPP
+#define SIMULATIONSETTINGS_HPP
+
+#include "Color.hpp"
+#include "Object.hpp"
+
+#include <array>
+#include <cstddef>
+#include <functional>
+#include <random>
+#include <string>
+#include <string_view>
+#include <vector>
+
+class SimulationSettings : public Object {
+  public:
+	static constexpr std::size_t _minTypes = 1;
+	static constexpr std::size_t _maxTypes = 32;
+
+	using Palette = std::array<raylib::Color, _maxTypes>;
+	using AttractionTable = std::array<std::array<float, _maxTypes>, _maxTypes>;
+	using RadiusListener = std::function<void(float radius)>;
+
+	struct Forces {
+		AttractionTable attraction;
+		float			attractionDistSqr;
+		float			repulsionDistSqr;
+		float			repulsionStrength;
+		float			coreDistSqr;
+		float			strength;
+	};
+
+  private:
+	std::size_t					_typeCount;
+	Palette						_palette;
+	float						_radius;
+	float						_attractionDistance;
+	float						_repulsionDistance;
+	float						_friction;
+	Forces						_forces;
+	std::vector<RadiusListener> _radiusListeners;
+	std::mt19937				_rng;
+
+	static constexpr float _minRadius = 0.5f;
+	static constexpr float _maxRadius = 100.0f;
+
+	SimulationSettings();
+	SimulationSettings &notifyRadiusChanged();
+
+  public:
+	static SimulationSettings &instance();
+
+	SimulationSettings(SimulationSettings &&other) = delete;
+	SimulationSettings(const SimulationSettings &other) = delete;
+	SimulationSettings &operator=(SimulationSettings &&other) = delete;
+	SimulationSettings &operator=(const SimulationSettings &other) = delete;
+	~SimulationSettings() noexcept override = default;
+
+	const Forces &getForces() const noexcept;
+
+	std::size_t	  getTypeCount() const noexcept;
+	void		  setTypeCount(std::size_t count) noexcept;
+	raylib::Color getColor(std::size_t type) const noexcept;
+	void		  setColor(std::size_t type, raylib::Color color) noexcept;
+	float getAttraction(std::size_t from, std::size_t to) const noexcept;
+	void  setAttraction(std::size_t from, std::size_t to, float value) noexcept;
+	void  randomizeAttraction(float min = -1.0f, float max = 1.0f);
+
+	float getRadius() const noexcept;
+	void  setRadius(float radius);
+	float getAttractionDistance() const noexcept;
+	void  setAttractionDistance(float distance) noexcept;
+	float getRepulsionDistance() const noexcept;
+	void  setRepulsionDistance(float distance) noexcept;
+	float getRepulsionStrength() const noexcept;
+	void  setRepulsionStrength(float strength) noexcept;
+	float getForceStrength() const noexcept;
+	void  setForceStrength(float strength) noexcept;
+	float getFriction() const noexcept;
+	void  setFriction(float friction) noexcept;
+
+	SimulationSettings &addRadiusListener(const RadiusListener &listener);
+
+	bool saveToFile(const std::string &path) const;
+	bool loadFromFile(const std::string &path);
+
+	std::string_view className() const noexcept override;
+};
+
+#endif // SIMULATIONSETTINGS_HPP
