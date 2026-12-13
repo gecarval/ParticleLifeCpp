@@ -23,13 +23,15 @@ class Particle {
 	raylib::Vector2		   _vel;
 	raylib::Vector2		   _acc;
 	std::uint8_t		   _type;
-	static constexpr float _r = 10.0f;
 	static constexpr float _minDistSqr = 1e-8f;
-	static constexpr float _coreDistSqr = _r * _r;
+	static constexpr float _minRadius = 0.5f;
+	static constexpr float _maxRadius = 100.0f;
 
 	static std::size_t	   _numColors;
 	static Palette		   _palette;
 	static AttractionTable _attractionTable;
+	static float		   _radius;
+	static float		   _coreDistSqr;
 	static float		   _repulsionDistance;
 	static float		   _repulsionDistSqr;
 	static float		   _repulsionForce;
@@ -39,6 +41,7 @@ class Particle {
 
 	static bool	 isInsideAttractionRadius(float distSqr) noexcept;
 	static float scaledInverseDistanceCubed(float distSqr) noexcept;
+	static void	 updateRadiusDependents() noexcept;
 
   public:
 	Particle(raylib::Vector2 pos = raylib::Vector2::Zero(),
@@ -77,6 +80,8 @@ class Particle {
 	static void	 setRepulsionDistance(float distance) noexcept;
 	static float getRepulsionForce() noexcept;
 	static void	 setRepulsionForce(float force) noexcept;
+	static float getRadius() noexcept;
+	static void	 setRadius(float radius) noexcept;
 	static float getAttractionRange() noexcept;
 	static void	 setAttractionRange(float radii) noexcept;
 	static float getAttractionDistance() noexcept;

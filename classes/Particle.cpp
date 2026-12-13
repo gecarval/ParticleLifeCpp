@@ -1,5 +1,6 @@
 #include "Particle.hpp"
 
+#include <algorithm>
 #include <cmath>
 #include <random>
 #include <type_traits>
@@ -36,8 +37,10 @@ Particle::AttractionTable Particle::_attractionTable =
 float Particle::_repulsionDistance = 20.0f;
 float Particle::_repulsionDistSqr = 20.0f * 20.0f;
 float Particle::_repulsionForce = 1.0f;
+float Particle::_radius = 10.0f;
+float Particle::_coreDistSqr = 10.0f * 10.0f;
 float Particle::_attractionRange = 15.0f;
-float Particle::_attractionDistSqr = (15.0f * _r) * (15.0f * _r);
+float Particle::_attractionDistSqr = (15.0f * 10.0f) * (15.0f * 10.0f);
 float Particle::_forceScale = 50.0f;
 
 Particle::Particle(raylib::Vector2 pos, raylib::Vector2 vel,
@@ -103,7 +106,7 @@ Particle &Particle::update() noexcept {
 }
 
 const Particle &Particle::draw(const ParticleSprites &sprites) const noexcept {
-	sprites.drawDisc(_pos, _r, _palette[_type]);
+	sprites.drawDisc(_pos, _radius, _palette[_type]);
 	return *this;
 }
 
@@ -168,6 +171,21 @@ void Particle::setRepulsionForce(float force) noexcept {
 	_repulsionForce = force;
 }
 
+void Particle::updateRadiusDependents() noexcept {
+	const float attractionDistance = _attractionRange * _radius;
+	_attractionDistSqr = attractionDistance * attractionDistance;
+	_coreDistSqr = _radius * _radius;
+}
+
+float Particle::getRadius() noexcept {
+	return _radius;
+}
+
+void Particle::setRadius(float radius) noexcept {
+	_radius = std::clamp(radius, _minRadius, _maxRadius);
+	updateRadiusDependents();
+}
+
 float Particle::getAttractionRange() noexcept {
 	return _attractionRange;
 }
@@ -175,12 +193,11 @@ float Particle::getAttractionRange() noexcept {
 void Particle::setAttractionRange(float radii) noexcept {
 	if (radii < 0.0f) radii = 0.0f;
 	_attractionRange = radii;
-	const float distance = radii * _r;
-	_attractionDistSqr = distance * distance;
+	updateRadiusDependents();
 }
 
 float Particle::getAttractionDistance() noexcept {
-	return _attractionRange * _r;
+	return _attractionRange * _radius;
 }
 
 float Particle::getForceScale() noexcept {
