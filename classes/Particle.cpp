@@ -158,7 +158,7 @@ float Particle::getRepulsionDistance() noexcept {
 }
 
 void Particle::setRepulsionDistance(float distance) noexcept {
-	if (distance < 0.0f) distance = 0.0f;
+	if (distance < _radius) distance = _radius;
 	_repulsionDistance = distance;
 	_repulsionDistSqr = distance * distance;
 }
@@ -184,6 +184,7 @@ float Particle::getRadius() noexcept {
 void Particle::setRadius(float radius) noexcept {
 	_radius = std::clamp(radius, _minRadius, _maxRadius);
 	updateRadiusDependents();
+	if (_repulsionDistance < _radius) setRepulsionDistance(_radius);
 }
 
 float Particle::getAttractionRange() noexcept {
