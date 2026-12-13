@@ -10,13 +10,22 @@ FlexBox::FlexBox(const std::string &title, raylib::Vector2 position,
 	layout();
 }
 
+bool FlexBox::hasTitle() const noexcept {
+	return !_title.empty();
+}
+
+float FlexBox::titleHeight() const noexcept {
+	return hasTitle() ? _titleHeight : 0.0f;
+}
+
 raylib::Rectangle FlexBox::titleBar() const noexcept {
-	return raylib::Rectangle(_bounds.x, _bounds.y, _bounds.width, _titleHeight);
+	return raylib::Rectangle(_bounds.x, _bounds.y, _bounds.width,
+							 titleHeight());
 }
 
 FlexBox &FlexBox::layout() {
 	const float startX = _bounds.x + _padding;
-	const float startY = _bounds.y + _titleHeight + _padding;
+	const float startY = _bounds.y + titleHeight() + _padding;
 	float		cursorX = startX;
 	float		cursorY = startY;
 	float		contentWidth = MeasureText(_title.c_str(), _fontSize) + 0.0f;
@@ -42,7 +51,7 @@ FlexBox &FlexBox::layout() {
 		first = false;
 	}
 	setSize(raylib::Vector2(contentWidth + 2 * _padding,
-							_titleHeight + contentHeight + 2 * _padding));
+							titleHeight() + contentHeight + 2 * _padding));
 	return *this;
 }
 
@@ -60,7 +69,7 @@ bool FlexBox::update(raylib::Vector2 mouse) {
 		}
 		_dragging = false;
 	}
-	if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT) &&
+	if (hasTitle() && IsMouseButtonPressed(MOUSE_BUTTON_LEFT) &&
 		CheckCollisionPointRec(mouse, titleBar())) {
 		_dragging = true;
 		_dragOffset = mouse - getPosition();
@@ -75,6 +84,11 @@ bool FlexBox::update(raylib::Vector2 mouse) {
 
 void FlexBox::draw() const {
 	if (!_visible) return;
+	if (hasTitle()) drawFrame();
+	for (const std::unique_ptr<UI> &child : _children) child->draw();
+}
+
+void FlexBox::drawFrame() const {
 	const raylib::Rectangle bar = titleBar();
 	DrawRectangleRec(_bounds, _panelColor);
 	DrawRectangleRec(bar, _titleColor);
@@ -82,7 +96,6 @@ void FlexBox::draw() const {
 	const int textY = static_cast<int>(bar.y + (bar.height - _fontSize) / 2);
 	DrawText(_title.c_str(), static_cast<int>(bar.x + _padding), textY,
 			 _fontSize, _textColor);
-	for (const std::unique_ptr<UI> &child : _children) child->draw();
 }
 
 FlexBox &FlexBox::setPosition(raylib::Vector2 position) {

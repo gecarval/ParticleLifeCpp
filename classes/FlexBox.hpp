@@ -24,8 +24,10 @@ class FlexBox : public UI {
 
 	static constexpr float _titleHeight = 24.0f;
 
+	bool			  hasTitle() const noexcept;
+	float			  titleHeight() const noexcept;
 	raylib::Rectangle titleBar() const noexcept;
-	FlexBox			 &layout();
+	void			  drawFrame() const;
 
   public:
 	FlexBox(const std::string &title, raylib::Vector2 position,
@@ -39,6 +41,7 @@ class FlexBox : public UI {
 
 	template <typename T, typename... Args> T &add(Args &&...args);
 	FlexBox									  &add(std::unique_ptr<UI> child);
+	FlexBox									  &layout();
 
 	bool	 update(raylib::Vector2 mouse) override;
 	void	 draw() const override;
