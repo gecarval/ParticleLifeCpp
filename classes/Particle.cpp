@@ -35,6 +35,11 @@ Particle &Particle::attractMutually(Particle &other) noexcept {
 	return *this;
 }
 
+Particle &Particle::applyFriction(const float strength) noexcept {
+	_vel *= 1.0f - strength;
+	return *this;
+}
+
 Particle &Particle::update() noexcept {
 	_vel += _acc;
 	_pos += _vel;

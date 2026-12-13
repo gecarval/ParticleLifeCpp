@@ -24,9 +24,10 @@ class Particle {
 	Particle &operator=(const Particle &other) noexcept = default;
 	~Particle() noexcept = default;
 
+	float			getAttractionForce(const Particle &other) const noexcept;
 	Particle	   &attract(const Particle &other) noexcept;
 	Particle	   &attractMutually(Particle &other) noexcept;
-	float			getAttractionForce(const Particle &other) const noexcept;
+	Particle	   &applyFriction(const float strength = 0.1f) noexcept;
 	Particle	   &update() noexcept;
 	const Particle &draw() const noexcept;
 };
