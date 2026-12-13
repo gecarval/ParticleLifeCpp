@@ -17,13 +17,18 @@ class World : public Object {
 	std::vector<Particle> _particles;
 	SpatialGrid			  _grid;
 	float				  _friction;
+	bool				  _gridIsValid;
 	std::mt19937		  _rng;
 
 	raylib::Vector2 wrappedDelta(raylib::Vector2 from,
 								 raylib::Vector2 to) const noexcept;
 	World		   &computeForces() noexcept;
-	World		   &computeForcesSmallGrid() noexcept;
 	World		   &integrate() noexcept;
+
+	template <typename Visitor>
+	void forEachNeighbor(std::size_t index, Visitor &&visit) const;
+	template <typename Visitor>
+	void forEachNeighborSmallGrid(std::size_t index, Visitor &visit) const;
 
   public:
 	explicit World(raylib::Vector2 size, std::size_t count = 0);
@@ -37,8 +42,10 @@ class World : public Object {
 	World		&clear() noexcept;
 	World		&update();
 	const World &draw() const noexcept;
+	const World &drawDebug() const noexcept;
 
 	raylib::Vector2 getSize() const noexcept;
+	World		   &setSize(raylib::Vector2 size) noexcept;
 	std::size_t		getParticleCount() const noexcept;
 	float			getFriction() const noexcept;
 	World		   &setFriction(float friction) noexcept;
