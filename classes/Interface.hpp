@@ -7,7 +7,6 @@
 #include "Focus.hpp"
 #include "Object.hpp"
 #include "SimulationSettings.hpp"
-#include "Slider.hpp"
 #include "Vector2.hpp"
 #include "World.hpp"
 
@@ -27,11 +26,10 @@ class Interface : public Object {
 	bool				   _debugView;
 	std::size_t			   _spawnCount;
 	raylib::Vector2		   _rightPressPosition;
-	Slider				  *_attractionSlider;
-	Slider				  *_repulsionSlider;
 	std::vector<FlexBox *> _pages;
 
-	static constexpr float _rightClickMaxDrag = 5.0f;
+	static constexpr float		 _rightClickMaxDrag = 5.0f;
+	static constexpr const char *_settingsPath = "settings.json";
 
 	Interface &buildSettingsPanel();
 	FlexBox	  &addPage();
@@ -41,11 +39,12 @@ class Interface : public Object {
 	Interface &buildTablePage(FlexBox &page);
 	Interface &showPage(std::size_t index);
 	Interface &buildContextMenu();
-	Interface &followRadiusChanges();
 	Interface &handleShortcuts();
 	bool	   rightClicked(raylib::Vector2 mouse);
 
 	Interface &respawn();
+	Interface &saveSettings();
+	Interface &loadSettings();
 	Interface &toggleDebugView() noexcept;
 	Interface &toggleSettings() noexcept;
 

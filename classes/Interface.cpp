@@ -1,27 +1,15 @@
 #include "Interface.hpp"
 
-#include "AttractionMatrix.hpp"
-#include "Button.hpp"
-#include "Slider.hpp"
+#include "PanelBuilder.hpp"
 #include "TabBar.hpp"
 
 Interface::Interface(World &world, CameraController &camera,
 					 SimulationSettings &settings, std::size_t spawnCount)
 	: _world(world), _camera(camera), _settings(settings),
 	  _panel("Settings (Tab)", raylib::Vector2(10, 40)), _debugView(false),
-	  _spawnCount(spawnCount), _rightPressPosition(raylib::Vector2::Zero()),
-	  _attractionSlider(nullptr), _repulsionSlider(nullptr) {
+	  _spawnCount(spawnCount), _rightPressPosition(raylib::Vector2::Zero()) {
 	buildSettingsPanel();
 	buildContextMenu();
-	followRadiusChanges();
-}
-
-Interface &Interface::followRadiusChanges() {
-	_settings.addRadiusListener([this](float radius) {
-		_attractionSlider->setMin(radius);
-		_repulsionSlider->setMin(radius);
-	});
-	return *this;
 }
 
 Interface &Interface::buildSettingsPanel() {
@@ -51,67 +39,73 @@ Interface &Interface::showPage(std::size_t index) {
 }
 
 Interface &Interface::buildParticlesPage(FlexBox &page) {
-	page.add<Slider>(
-		"Particle types", 1, SimulationSettings::_maxTypes, 1,
-		[this] { return static_cast<float>(_settings.getTypeCount()); },
-		[this](float value) {
-			_settings.setTypeCount(static_cast<std::size_t>(value));
-		});
-	page.add<Slider>(
-		"Particle size", 1, 50, 0.5f, [this] { return _settings.getRadius(); },
-		[this](float value) { _settings.setRadius(value); });
-	page.add<Slider>(
-		"Particle count", 100, 20000, 100,
-		[this] { return static_cast<float>(_spawnCount); },
-		[this](float value) { _spawnCount = static_cast<std::size_t>(value); });
-	page.add<Button>("Respawn particles", [this] { respawn(); });
+	PanelBuilder(page, _settings)
+		.slider(
+			"Particle types", 1, SimulationSettings::_maxTypes, 1,
+			[this] { return static_cast<float>(_settings.getTypeCount()); },
+			[this](float value) {
+				_settings.setTypeCount(static_cast<std::size_t>(value));
+			})
+		.setting("Particle size", 1, 50, 0.5f, &SimulationSettings::getRadius,
+				 &SimulationSettings::setRadius)
+		.slider(
+			"Particle count", 100, 20000, 100,
+			[this] { return static_cast<float>(_spawnCount); },
+			[this](float value) {
+				_spawnCount = static_cast<std::size_t>(value);
+			})
+		.button("Respawn particles", [this] { respawn(); });
 	return *this;
 }
 
 Interface &Interface::buildForcesPage(FlexBox &page) {
-	page.add<Slider>(
-		"Force strength", 0, 500, 1,
-		[this] { return _settings.getForceStrength(); },
-		[this](float value) { _settings.setForceStrength(value); });
-	_attractionSlider = &page.add<Slider>(
-		"Attraction range", _settings.getRadius(), 500, 1,
-		[this] { return _settings.getAttractionDistance(); },
-		[this](float value) { _settings.setAttractionDistance(value); });
-	_repulsionSlider = &page.add<Slider>(
-		"Repulsion range", _settings.getRadius(), 100, 1,
-		[this] { return _settings.getRepulsionDistance(); },
-		[this](float value) { _settings.setRepulsionDistance(value); });
-	page.add<Slider>(
-		"Repulsion strength", 0, 10, 0.1f,
-		[this] { return _settings.getRepulsionStrength(); },
-		[this](float value) { _settings.setRepulsionStrength(value); });
-	page.add<Slider>(
-		"Friction", 0, 1, 0.01f, [this] { return _settings.getFriction(); },
-		[this](float value) { _settings.setFriction(value); });
+	PanelBuilder(page, _settings)
+		.setting("Force strength", 0, 500, 1,
+				 &SimulationSettings::getForceStrength,
+				 &SimulationSettings::setForceStrength)
+		.setting("Attraction range", 0, 500, 1,
+				 &SimulationSettings::getAttractionDistance,
+				 &SimulationSettings::setAttractionDistance)
+		.minimumFollowsRadius()
+		.setting("Repulsion range", 0, 100, 1,
+				 &SimulationSettings::getRepulsionDistance,
+				 &SimulationSettings::setRepulsionDistance)
+		.minimumFollowsRadius()
+		.setting("Repulsion strength", 0, 10, 0.1f,
+				 &SimulationSettings::getRepulsionStrength,
+				 &SimulationSettings::setRepulsionStrength)
+		.setting("Friction", 0, 1, 0.01f, &SimulationSettings::getFriction,
+				 &SimulationSettings::setFriction);
 	return *this;
 }
 
 Interface &Interface::buildWorldPage(FlexBox &page) {
-	page.add<Slider>(
-		"World width", 500, 10000, 100, [this] { return _world.getSize().x; },
-		[this](float value) {
-			_world.setSize(raylib::Vector2(value, _world.getSize().y));
-		});
-	page.add<Slider>(
-		"World height", 500, 10000, 100, [this] { return _world.getSize().y; },
-		[this](float value) {
-			_world.setSize(raylib::Vector2(_world.getSize().x, value));
-		});
-	page.add<Button>("Fit camera to world",
-					 [this] { _camera.fitTo(_world.getSize()); });
-	page.add<Button>("Toggle debug view (F3)", [this] { toggleDebugView(); });
+	PanelBuilder(page, _settings)
+		.slider(
+			"World width", 500, 10000, 100,
+			[this] { return _world.getSize().x; },
+			[this](float value) {
+				_world.setSize(raylib::Vector2(value, _world.getSize().y));
+			})
+		.slider(
+			"World height", 500, 10000, 100,
+			[this] { return _world.getSize().y; },
+			[this](float value) {
+				_world.setSize(raylib::Vector2(_world.getSize().x, value));
+			})
+		.button("Fit camera to world",
+				[this] { _camera.fitTo(_world.getSize()); })
+		.button("Toggle debug view (F3)", [this] { toggleDebugView(); })
+		.button("Save settings", [this] { saveSettings(); })
+		.button("Load settings", [this] { loadSettings(); });
 	return *this;
 }
 
 Interface &Interface::buildTablePage(FlexBox &page) {
-	page.add<AttractionMatrix>(_settings);
-	page.add<Button>("Randomize attraction",
-					 [this] { _settings.randomizeAttraction(); });
+	PanelBuilder(page, _settings)
+		.attractionMatrix()
+		.button("Randomize attraction",
+				[this] { _settings.randomizeAttraction(); });
 	return *this;
 }
 
@@ -123,6 +117,8 @@ Interface &Interface::buildContextMenu() {
 	_menu.addItem("Show / hide settings", [this] { toggleSettings(); });
 	_menu.addItem("Fit camera to world",
 				  [this] { _camera.fitTo(_world.getSize()); });
+	_menu.addItem("Save settings", [this] { saveSettings(); });
+	_menu.addItem("Load settings", [this] { loadSettings(); });
 	return *this;
 }
 
@@ -161,6 +157,22 @@ bool Interface::rightClicked(raylib::Vector2 mouse) {
 	if (IsMouseButtonPressed(MOUSE_BUTTON_RIGHT)) _rightPressPosition = mouse;
 	if (!IsMouseButtonReleased(MOUSE_BUTTON_RIGHT)) return false;
 	return mouse.Distance(_rightPressPosition) <= _rightClickMaxDrag;
+}
+
+Interface &Interface::saveSettings() {
+	if (_settings.saveToFile(_settingsPath))
+		TraceLog(LOG_INFO, "Settings saved to %s", _settingsPath);
+	else
+		TraceLog(LOG_WARNING, "Could not save settings to %s", _settingsPath);
+	return *this;
+}
+
+Interface &Interface::loadSettings() {
+	if (_settings.loadFromFile(_settingsPath))
+		TraceLog(LOG_INFO, "Settings loaded from %s", _settingsPath);
+	else
+		TraceLog(LOG_WARNING, "Could not load settings from %s", _settingsPath);
+	return *this;
 }
 
 Interface &Interface::respawn() {
