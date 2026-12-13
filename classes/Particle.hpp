@@ -11,8 +11,9 @@ class Particle {
 	static constexpr float _r = 10.0f;
 
   public:
-	Particle(raylib::Vector2 pos, raylib::Vector2 vel,
-			 raylib::Vector2 acc) noexcept;
+	Particle(raylib::Vector2 pos = raylib::Vector2::Zero(),
+			 raylib::Vector2 vel = raylib::Vector2::Zero(),
+			 raylib::Vector2 acc = raylib::Vector2::Zero()) noexcept;
 	Particle(Particle &&other) noexcept = default;
 	Particle(const Particle &other) noexcept = default;
 	Particle &operator=(Particle &&other) noexcept = default;
