@@ -32,10 +32,11 @@ class Slider : public UI {
 	raylib::Rectangle valueBox() const noexcept;
 	bool			  acceptsCharacter(int character) const noexcept;
 
-	Slider		 &startEditing();
-	Slider		 &stopEditing() noexcept;
-	Slider		 &applyInput();
-	Slider		 &handleTyping(raylib::Vector2 mouse);
+	Slider		 &startEditing(Focus &focus);
+	Slider		 &stopEditing(Focus &focus) noexcept;
+	Slider		 &applyInput(Focus &focus);
+	Slider		 &handleTyping(raylib::Vector2 mouse, Focus &focus);
+	Slider		 &handleDragging(raylib::Vector2 mouse, Focus &focus);
 	const Slider &drawValue(float value) const;
 
   public:
@@ -49,9 +50,8 @@ class Slider : public UI {
 	Slider &operator=(const Slider &other) = default;
 	~Slider() noexcept override = default;
 
-	bool update(raylib::Vector2 mouse) override;
+	bool update(raylib::Vector2 mouse, Focus &focus) override;
 	void draw() const override;
-	bool isTyping() const noexcept override;
 
 	float	getValue() const;
 	Slider &setMin(float min) noexcept;

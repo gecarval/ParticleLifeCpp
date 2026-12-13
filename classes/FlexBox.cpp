@@ -5,7 +5,7 @@
 FlexBox::FlexBox(const std::string &title, raylib::Vector2 position,
 				 Direction direction, float padding, float gap)
 	: UI(raylib::Rectangle(position.x, position.y, 0, 0)), _title(title),
-	  _direction(direction), _padding(padding), _gap(gap), _dragging(false),
+	  _direction(direction), _padding(padding), _gap(gap),
 	  _dragOffset(raylib::Vector2::Zero()) {
 	layout();
 }
@@ -60,26 +60,33 @@ FlexBox &FlexBox::add(std::unique_ptr<UI> child) {
 	return layout();
 }
 
-bool FlexBox::update(raylib::Vector2 mouse) {
+bool FlexBox::update(raylib::Vector2 mouse, Focus &focus) {
 	if (!_visible) return false;
-	if (_dragging) {
-		if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) {
-			setPosition(mouse - _dragOffset);
-			return true;
-		}
-		_dragging = false;
-	}
-	if (hasTitle() && IsMouseButtonPressed(MOUSE_BUTTON_LEFT) &&
-		CheckCollisionPointRec(mouse, titleBar())) {
-		_dragging = true;
-		_dragOffset = mouse - getPosition();
-		return true;
-	}
+	if (focus.hasMouse(*this)) return dragTo(mouse, focus);
+	if (startedDragging(mouse, focus)) return true;
 
 	bool captured = false;
 	for (const std::unique_ptr<UI> &child : _children)
-		if (child->update(mouse)) captured = true;
+		if (child->update(mouse, focus)) captured = true;
 	return captured || contains(mouse);
+}
+
+bool FlexBox::startedDragging(raylib::Vector2 mouse, Focus &focus) {
+	const bool clickedTitle = hasTitle() &&
+							  IsMouseButtonPressed(MOUSE_BUTTON_LEFT) &&
+							  CheckCollisionPointRec(mouse, titleBar());
+	if (!clickedTitle || !focus.captureMouse(*this)) return false;
+	_dragOffset = mouse - getPosition();
+	return true;
+}
+
+bool FlexBox::dragTo(raylib::Vector2 mouse, Focus &focus) {
+	if (!IsMouseButtonDown(MOUSE_BUTTON_LEFT)) {
+		focus.releaseMouse(*this);
+		return false;
+	}
+	setPosition(mouse - _dragOffset);
+	return true;
 }
 
 void FlexBox::draw() const {
@@ -102,12 +109,6 @@ FlexBox &FlexBox::setPosition(raylib::Vector2 position) {
 	UI::setPosition(position);
 	layout();
 	return *this;
-}
-
-bool FlexBox::isTyping() const noexcept {
-	for (const std::unique_ptr<UI> &child : _children)
-		if (child->isVisible() && child->isTyping()) return true;
-	return false;
 }
 
 std::string_view FlexBox::className() const noexcept {

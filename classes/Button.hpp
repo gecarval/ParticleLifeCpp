@@ -23,7 +23,7 @@ class Button : public UI {
 	Button &operator=(const Button &other) = default;
 	~Button() noexcept override = default;
 
-	bool update(raylib::Vector2 mouse) override;
+	bool update(raylib::Vector2 mouse, Focus &focus) override;
 	void draw() const override;
 
 	const std::string &getLabel() const noexcept;

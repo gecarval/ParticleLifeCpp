@@ -49,19 +49,20 @@ bool Slider::acceptsCharacter(int character) const noexcept {
 	return false;
 }
 
-Slider &Slider::startEditing() {
+Slider &Slider::startEditing(Focus &focus) {
+	if (!focus.captureKeyboard(*this)) return *this;
 	_editing = true;
-	_dragging = false;
 	_input = formatValue(getValue());
 	return *this;
 }
 
-Slider &Slider::stopEditing() noexcept {
+Slider &Slider::stopEditing(Focus &focus) noexcept {
+	focus.releaseKeyboard(*this);
 	_editing = false;
 	return *this;
 }
 
-Slider &Slider::applyInput() {
+Slider &Slider::applyInput(Focus &focus) {
 	char	   *end = nullptr;
 	const float typed = std::strtof(_input.c_str(), &end);
 	const bool	isNumber = end != _input.c_str();
@@ -71,15 +72,15 @@ Slider &Slider::applyInput() {
 		_min = std::min(_min, applied);
 		_max = std::max(_max, applied);
 	}
-	return stopEditing();
+	return stopEditing(focus);
 }
 
-Slider &Slider::handleTyping(raylib::Vector2 mouse) {
+Slider &Slider::handleTyping(raylib::Vector2 mouse, Focus &focus) {
 	const bool clickedAway = IsMouseButtonPressed(MOUSE_BUTTON_LEFT) &&
 							 !CheckCollisionPointRec(mouse, valueBox());
-	if (clickedAway || IsKeyPressed(KEY_ESCAPE)) return stopEditing();
+	if (clickedAway || IsKeyPressed(KEY_ESCAPE)) return stopEditing(focus);
 	if (IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_KP_ENTER))
-		return applyInput();
+		return applyInput(focus);
 	if (IsKeyPressed(KEY_BACKSPACE) && !_input.empty()) _input.pop_back();
 	for (int character = GetCharPressed(); character != 0;
 		 character = GetCharPressed())
@@ -88,23 +89,31 @@ Slider &Slider::handleTyping(raylib::Vector2 mouse) {
 	return *this;
 }
 
-bool Slider::update(raylib::Vector2 mouse) {
-	if (!_visible) return false;
-	_hovered = contains(mouse);
-	_valueHovered = CheckCollisionPointRec(mouse, valueBox());
-	if (_editing) {
-		handleTyping(mouse);
-		return true;
-	}
-
-	const bool pressed = IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
-	if (pressed && _valueHovered) {
-		startEditing();
-		return true;
-	}
-	if (pressed && _hovered) _dragging = true;
-	if (!IsMouseButtonDown(MOUSE_BUTTON_LEFT)) _dragging = false;
+Slider &Slider::handleDragging(raylib::Vector2 mouse, Focus &focus) {
+	if (_hovered && IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
+		focus.captureMouse(*this);
+	if (!IsMouseButtonDown(MOUSE_BUTTON_LEFT)) focus.releaseMouse(*this);
+	_dragging = focus.hasMouse(*this);
 	if (_dragging && _setValue) _setValue(valueAt(mouse.x));
+	return *this;
+}
+
+bool Slider::update(raylib::Vector2 mouse, Focus &focus) {
+	if (!_visible) return false;
+	const bool mouseFree = focus.isMouseFreeFor(*this);
+	_hovered = mouseFree && contains(mouse);
+	_valueHovered = mouseFree && CheckCollisionPointRec(mouse, valueBox());
+	_editing = focus.hasKeyboard(*this);
+
+	if (_editing) {
+		handleTyping(mouse, focus);
+		return true;
+	}
+	if (_valueHovered && IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+		startEditing(focus);
+		return true;
+	}
+	handleDragging(mouse, focus);
 	return _hovered || _dragging;
 }
 
@@ -147,10 +156,6 @@ void Slider::draw() const {
 	const raylib::Color	  knobColor =
 		(_hovered || _dragging) ? _textColor : _borderColor;
 	DrawCircleV(knob, _knobRadius, knobColor);
-}
-
-bool Slider::isTyping() const noexcept {
-	return _editing;
 }
 
 float Slider::getValue() const {

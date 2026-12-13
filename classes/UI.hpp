@@ -2,6 +2,7 @@
 #define UI_HPP
 
 #include "Color.hpp"
+#include "Focus.hpp"
 #include "Object.hpp"
 #include "Rectangle.hpp"
 #include "Vector2.hpp"
@@ -33,10 +34,9 @@ class UI : public Object {
 	UI &operator=(const UI &other) noexcept = default;
 	~UI() noexcept override = default;
 
-	virtual bool update(raylib::Vector2 mouse) = 0;
+	virtual bool update(raylib::Vector2 mouse, Focus &focus) = 0;
 	virtual void draw() const = 0;
 	virtual UI	&setPosition(raylib::Vector2 position);
-	virtual bool isTyping() const noexcept;
 
 	UI				 &setSize(raylib::Vector2 size) noexcept;
 	raylib::Rectangle getBounds() const noexcept;

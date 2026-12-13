@@ -27,10 +27,6 @@ raylib::Vector2 UI::getSize() const noexcept {
 	return raylib::Vector2(_bounds.width, _bounds.height);
 }
 
-bool UI::isTyping() const noexcept {
-	return false;
-}
-
 bool UI::contains(raylib::Vector2 point) const noexcept {
 	return CheckCollisionPointRec(point, _bounds);
 }

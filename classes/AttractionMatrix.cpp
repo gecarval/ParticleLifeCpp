@@ -70,9 +70,10 @@ AttractionMatrix &AttractionMatrix::editHoveredCell() {
 	return *this;
 }
 
-bool AttractionMatrix::update(raylib::Vector2 mouse) {
+bool AttractionMatrix::update(raylib::Vector2 mouse, Focus &focus) {
 	if (!_visible) return false;
-	_hasHover = findCell(mouse, _hoveredRow, _hoveredColumn);
+	_hasHover = focus.isMouseFreeFor(*this) &&
+				findCell(mouse, _hoveredRow, _hoveredColumn);
 	if (_hasHover) editHoveredCell();
 	return contains(mouse);
 }

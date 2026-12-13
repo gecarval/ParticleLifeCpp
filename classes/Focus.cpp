@@ -45,6 +45,12 @@ bool Focus::isKeyboardCaptured() const noexcept {
 	return _keyboardOwner != nullptr;
 }
 
+Focus &Focus::releaseAll() noexcept {
+	_mouseOwner = nullptr;
+	_keyboardOwner = nullptr;
+	return *this;
+}
+
 std::string_view Focus::className() const noexcept {
 	return "Focus";
 }

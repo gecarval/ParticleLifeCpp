@@ -19,7 +19,6 @@ class FlexBox : public UI {
 	float							 _padding;
 	float							 _gap;
 	std::vector<std::unique_ptr<UI>> _children;
-	bool							 _dragging;
 	raylib::Vector2					 _dragOffset;
 
 	static constexpr float _titleHeight = 24.0f;
@@ -28,6 +27,8 @@ class FlexBox : public UI {
 	float			  titleHeight() const noexcept;
 	raylib::Rectangle titleBar() const noexcept;
 	void			  drawFrame() const;
+	bool			  startedDragging(raylib::Vector2 mouse, Focus &focus);
+	bool			  dragTo(raylib::Vector2 mouse, Focus &focus);
 
   public:
 	FlexBox(const std::string &title, raylib::Vector2 position,
@@ -43,10 +44,9 @@ class FlexBox : public UI {
 	FlexBox									  &add(std::unique_ptr<UI> child);
 	FlexBox									  &layout();
 
-	bool	 update(raylib::Vector2 mouse) override;
+	bool	 update(raylib::Vector2 mouse, Focus &focus) override;
 	void	 draw() const override;
 	FlexBox &setPosition(raylib::Vector2 position) override;
-	bool	 isTyping() const noexcept override;
 
 	std::string_view className() const noexcept override;
 };

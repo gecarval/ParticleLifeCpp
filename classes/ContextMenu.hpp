@@ -32,7 +32,7 @@ class ContextMenu : public UI {
 	ContextMenu &open(raylib::Vector2 position);
 	ContextMenu &close() noexcept;
 
-	bool		 update(raylib::Vector2 mouse) override;
+	bool		 update(raylib::Vector2 mouse, Focus &focus) override;
 	void		 draw() const override;
 	ContextMenu &setPosition(raylib::Vector2 position) override;
 

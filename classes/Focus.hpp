@@ -31,6 +31,8 @@ class Focus : public Object {
 	bool   hasKeyboard(const UI &widget) const noexcept;
 	bool   isKeyboardCaptured() const noexcept;
 
+	Focus &releaseAll() noexcept;
+
 	std::string_view className() const noexcept override;
 };
 

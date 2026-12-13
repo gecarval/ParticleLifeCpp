@@ -35,6 +35,7 @@ FlexBox &Interface::addPage() {
 }
 
 Interface &Interface::showPage(std::size_t index) {
+	_focus.releaseAll();
 	for (std::size_t i = 0; i < _pages.size(); ++i)
 		_pages[i]->setVisible(i == index);
 	_settings.layout();
@@ -122,8 +123,9 @@ Interface &Interface::buildContextMenu() {
 
 bool Interface::update() {
 	const raylib::Vector2 mouse = GetMousePosition();
-	bool				  mouseOverUI = _menu.update(mouse);
-	if (!mouseOverUI) mouseOverUI = _settings.update(mouse);
+	bool				  mouseOverUI = _menu.update(mouse, _focus);
+	if (!mouseOverUI) mouseOverUI = _settings.update(mouse, _focus);
+	if (_focus.isMouseCaptured()) mouseOverUI = true;
 	if (!mouseOverUI && rightClicked(mouse)) _menu.open(mouse);
 	if (!isTyping()) handleShortcuts();
 	return mouseOverUI;
@@ -141,7 +143,7 @@ bool Interface::isDebugView() const noexcept {
 }
 
 bool Interface::isTyping() const noexcept {
-	return _settings.isTyping();
+	return _focus.isKeyboardCaptured();
 }
 
 Interface &Interface::handleShortcuts() {
@@ -167,6 +169,7 @@ Interface &Interface::toggleDebugView() noexcept {
 }
 
 Interface &Interface::toggleSettings() noexcept {
+	_focus.releaseAll();
 	_settings.setVisible(!_settings.isVisible());
 	return *this;
 }

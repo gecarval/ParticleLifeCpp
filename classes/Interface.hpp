@@ -4,6 +4,7 @@
 #include "CameraController.hpp"
 #include "ContextMenu.hpp"
 #include "FlexBox.hpp"
+#include "Focus.hpp"
 #include "Object.hpp"
 #include "Slider.hpp"
 #include "Vector2.hpp"
@@ -18,6 +19,7 @@ class Interface : public Object {
   private:
 	World				  &_world;
 	CameraController	  &_camera;
+	Focus				   _focus;
 	FlexBox				   _settings;
 	ContextMenu			   _menu;
 	bool				   _debugView;

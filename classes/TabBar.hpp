@@ -33,7 +33,7 @@ class TabBar : public UI {
 	TabBar &operator=(const TabBar &other) = default;
 	~TabBar() noexcept override = default;
 
-	bool update(raylib::Vector2 mouse) override;
+	bool update(raylib::Vector2 mouse, Focus &focus) override;
 	void draw() const override;
 
 	std::size_t getSelected() const noexcept;

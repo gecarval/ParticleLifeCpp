@@ -31,9 +31,9 @@ std::size_t TabBar::tabAt(raylib::Vector2 point) const noexcept {
 	return _none;
 }
 
-bool TabBar::update(raylib::Vector2 mouse) {
+bool TabBar::update(raylib::Vector2 mouse, Focus &focus) {
 	if (!_visible || _labels.empty()) return false;
-	_hovered = tabAt(mouse);
+	_hovered = focus.isMouseFreeFor(*this) ? tabAt(mouse) : _none;
 	if (_hovered != _none && IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
 		select(_hovered);
 	return _hovered != _none;

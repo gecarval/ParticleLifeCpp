@@ -40,7 +40,7 @@ class AttractionMatrix : public UI {
 	AttractionMatrix &operator=(const AttractionMatrix &other) = default;
 	~AttractionMatrix() noexcept override = default;
 
-	bool update(raylib::Vector2 mouse) override;
+	bool update(raylib::Vector2 mouse, Focus &focus) override;
 	void draw() const override;
 
 	std::string_view className() const noexcept override;

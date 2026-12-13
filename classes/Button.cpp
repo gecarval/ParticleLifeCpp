@@ -6,11 +6,14 @@ Button::Button(const std::string &label, const std::function<void()> &onClick,
 	  _onClick(onClick), _hovered(false), _pressed(false) {
 }
 
-bool Button::update(raylib::Vector2 mouse) {
+bool Button::update(raylib::Vector2 mouse, Focus &focus) {
 	if (!_visible) return false;
-	_hovered = contains(mouse);
-	if (_hovered && IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) _pressed = true;
+	_hovered = contains(mouse) && focus.isMouseFreeFor(*this);
+	if (_hovered && IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
+		focus.captureMouse(*this);
+	_pressed = focus.hasMouse(*this);
 	if (_pressed && IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) {
+		focus.releaseMouse(*this);
 		_pressed = false;
 		if (_hovered && _onClick) _onClick();
 		return true;

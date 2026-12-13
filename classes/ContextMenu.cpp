@@ -40,14 +40,14 @@ ContextMenu &ContextMenu::close() noexcept {
 	return *this;
 }
 
-bool ContextMenu::update(raylib::Vector2 mouse) {
+bool ContextMenu::update(raylib::Vector2 mouse, Focus &focus) {
 	if (!_visible) return false;
 	const bool inside = contains(mouse);
 	if (!inside && IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
 		close();
 		return true;
 	}
-	for (Button &item : _items) item.update(mouse);
+	for (Button &item : _items) item.update(mouse, focus);
 	if (inside && IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) close();
 	return inside;
 }
