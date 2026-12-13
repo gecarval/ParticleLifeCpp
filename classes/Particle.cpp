@@ -102,8 +102,8 @@ Particle &Particle::update() noexcept {
 	return *this;
 }
 
-const Particle &Particle::draw() const noexcept {
-	_pos.DrawCircle(_r, _palette[_type]);
+const Particle &Particle::draw(const ParticleSprites &sprites) const noexcept {
+	sprites.drawDisc(_pos, _r, _palette[_type]);
 	return *this;
 }
 

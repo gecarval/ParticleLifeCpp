@@ -3,6 +3,7 @@
 
 #include "Object.hpp"
 #include "Particle.hpp"
+#include "ParticleSprites.hpp"
 #include "SpatialGrid.hpp"
 #include "Vector2.hpp"
 
@@ -41,8 +42,8 @@ class World : public Object {
 	World		&spawn(std::size_t count);
 	World		&clear() noexcept;
 	World		&update();
-	const World &draw() const noexcept;
-	const World &drawDebug() const noexcept;
+	const World &draw(const ParticleSprites &sprites) const noexcept;
+	const World &drawDebug(const ParticleSprites &sprites) const noexcept;
 
 	raylib::Vector2 getSize() const noexcept;
 	World		   &setSize(raylib::Vector2 size) noexcept;

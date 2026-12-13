@@ -160,19 +160,19 @@ World &World::integrate() noexcept {
 	return *this;
 }
 
-const World &World::draw() const noexcept {
-	for (const Particle &particle : _particles) particle.draw();
+const World &World::draw(const ParticleSprites &sprites) const noexcept {
+	for (const Particle &particle : _particles) particle.draw(sprites);
 	return *this;
 }
 
-const World &World::drawDebug() const noexcept {
+const World &World::drawDebug(const ParticleSprites &sprites) const noexcept {
 	if (!_gridIsValid) return *this;
 	const float radius = Particle::getAttractionDistance();
 
 	for (std::size_t i = 0; i < _particles.size(); ++i) {
 		const Particle		 &particle = _particles[i];
 		const raylib::Vector2 position = particle.getPosition();
-		DrawCircleLinesV(position, radius, debugRadiusColor);
+		sprites.drawRing(position, radius, debugRadiusColor);
 
 		forEachNeighbor(i, [&particle, position](const Particle &other,
 												 raylib::Vector2 direction,

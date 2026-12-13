@@ -2,6 +2,7 @@
 #define PARTICLE_HPP
 
 #include "Color.hpp"
+#include "ParticleSprites.hpp"
 #include "Vector2.hpp"
 
 #include <array>
@@ -59,7 +60,7 @@ class Particle {
 	Particle	   &attractMutually(Particle &other) noexcept;
 	Particle	   &applyFriction(const float strength = 0.1f) noexcept;
 	Particle	   &update() noexcept;
-	const Particle &draw() const noexcept;
+	const Particle &draw(const ParticleSprites &sprites) const noexcept;
 	Particle	   &wrap(raylib::Vector2 size) noexcept;
 	raylib::Vector2 getPosition() const noexcept;
 

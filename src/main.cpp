@@ -3,6 +3,7 @@
 #include "ContextMenu.hpp"
 #include "FlexBox.hpp"
 #include "Particle.hpp"
+#include "ParticleSprites.hpp"
 #include "Slider.hpp"
 #include "Vector2.hpp"
 #include "Window.hpp"
@@ -183,13 +184,13 @@ void HandleShortcuts(FlexBox &settings, AppState &state) {
 }
 
 void Draw(raylib::Window &window, raylib::Camera2D &camera, const World &world,
-		  const FlexBox &settings, const ContextMenu &menu,
-		  const AppState &state) {
+		  const ParticleSprites &sprites, const FlexBox &settings,
+		  const ContextMenu &menu, const AppState &state) {
 	const raylib::Vector2 size = world.getSize();
 	window.BeginDrawing().ClearBackground();
 	camera.BeginMode();
-	world.draw();
-	if (state.debugView) world.drawDebug();
+	world.draw(sprites);
+	if (state.debugView) world.drawDebug(sprites);
 	DrawRectangleLines(0, 0, static_cast<int>(size.x), static_cast<int>(size.y),
 					   DARKGRAY);
 	camera.EndMode();
@@ -204,6 +205,7 @@ int main(void) {
 	constexpr int	 height = 720;
 	constexpr char	 title[] = "Particle Life";
 	raylib::Window	 window(width, height, title);
+	ParticleSprites	 sprites;
 	raylib::Camera2D camera;
 	AppState		 state;
 	World			 world(raylib::Vector2(4000, 3000), state.spawnCount);
@@ -221,7 +223,7 @@ int main(void) {
 		HandleShortcuts(settings, state);
 		Input(window, camera, mouseOverUI);
 		world.update();
-		Draw(window, camera, world, settings, menu, state);
+		Draw(window, camera, world, sprites, settings, menu, state);
 	}
 	return (0);
 }
