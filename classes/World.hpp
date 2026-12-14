@@ -23,6 +23,10 @@ class World : public Object {
 	std::mt19937		  _rng;
 
 	static constexpr std::size_t _forceChunkSize = 64;
+	// Cells are 1/_cellsPerRange of the attraction range, so neighbours sit
+	// within _cellsPerRange cells; smaller cells mean fewer far-away checks.
+	static constexpr std::size_t _cellsPerRange = 2;
+	static constexpr std::size_t _searchSpan = 2 * _cellsPerRange + 1;
 
 	raylib::Vector2 wrappedDelta(raylib::Vector2 from,
 								 raylib::Vector2 to) const noexcept;

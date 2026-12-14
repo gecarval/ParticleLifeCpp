@@ -23,7 +23,7 @@ template <typename Visitor>
 void World::forEachNeighbor(std::size_t index, Visitor &&visit) const {
 	const std::size_t cols = _grid.getCols();
 	const std::size_t rows = _grid.getRows();
-	if (cols < 3 || rows < 3) {
+	if (cols < _searchSpan || rows < _searchSpan) {
 		forEachNeighborSmallGrid(index, visit);
 		return;
 	}
@@ -32,13 +32,13 @@ void World::forEachNeighbor(std::size_t index, Visitor &&visit) const {
 	const std::size_t	  col = _grid.getColumn(position.x);
 	const std::size_t	  row = _grid.getRow(position.y);
 
-	for (std::size_t dy = 0; dy < 3; ++dy) {
-		const std::size_t unwrappedRow = row + rows + dy - 1;
+	for (std::size_t dy = 0; dy < _searchSpan; ++dy) {
+		const std::size_t unwrappedRow = row + rows + dy - _cellsPerRange;
 		const std::size_t neighborRow = unwrappedRow % rows;
 		const float		  offsetY = wrapOffset(unwrappedRow, rows, _size.y);
 
-		for (std::size_t dx = 0; dx < 3; ++dx) {
-			const std::size_t unwrappedCol = col + cols + dx - 1;
+		for (std::size_t dx = 0; dx < _searchSpan; ++dx) {
+			const std::size_t unwrappedCol = col + cols + dx - _cellsPerRange;
 			const std::size_t neighborCol = unwrappedCol % cols;
 			const float		  offsetX = wrapOffset(unwrappedCol, cols, _size.x);
 			const raylib::Vector2 origin(position.x - offsetX,
@@ -64,10 +64,12 @@ void World::forEachNeighborSmallGrid(std::size_t index, Visitor &visit) const {
 	const raylib::Vector2 position = _particles[index].getPosition();
 	const std::size_t	  col = _grid.getColumn(position.x);
 	const std::size_t	  row = _grid.getRow(position.y);
-	const std::size_t	  spanX = cols < 3 ? cols : 3;
-	const std::size_t	  spanY = rows < 3 ? rows : 3;
-	const std::size_t	  firstCol = cols < 3 ? 0 : col + cols - 1;
-	const std::size_t	  firstRow = rows < 3 ? 0 : row + rows - 1;
+	const bool			  allCols = cols < _searchSpan;
+	const bool			  allRows = rows < _searchSpan;
+	const std::size_t	  spanX = allCols ? cols : _searchSpan;
+	const std::size_t	  spanY = allRows ? rows : _searchSpan;
+	const std::size_t	  firstCol = allCols ? 0 : col + cols - _cellsPerRange;
+	const std::size_t	  firstRow = allRows ? 0 : row + rows - _cellsPerRange;
 
 	for (std::size_t dy = 0; dy < spanY; ++dy) {
 		const std::size_t neighborRow = (firstRow + dy) % rows;
@@ -116,7 +118,9 @@ World &World::clear() noexcept {
 }
 
 World &World::update() {
-	_grid.rebuild(_particles, _size, _settings.getAttractionDistance());
+	const float cellSize =
+		_settings.getAttractionDistance() / static_cast<float>(_cellsPerRange);
+	_grid.rebuild(_particles, _size, cellSize);
 	_gridIsValid = true;
 	computeForces();
 	integrate();
