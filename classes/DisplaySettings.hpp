@@ -1,0 +1,64 @@
+#ifndef DISPLAYSETTINGS_HPP
+#define DISPLAYSETTINGS_HPP
+
+#include "Object.hpp"
+
+#include <array>
+#include <cstddef>
+#include <string>
+#include <string_view>
+
+class DisplaySettings : public Object {
+  public:
+	struct Resolution {
+		int width;
+		int height;
+	};
+
+	static constexpr std::array<Resolution, 6> _resolutions = {{
+		{1280, 720},
+		{1366, 768},
+		{1600, 900},
+		{1920, 1080},
+		{2560, 1440},
+		{3840, 2160},
+	}};
+
+  private:
+	std::size_t _resolutionIndex;
+	bool		_fullscreen;
+	int			_fpsLimit;
+
+	static constexpr int _maxFpsLimit = 1000;
+
+	static bool fitsMonitor(Resolution resolution) noexcept;
+
+	const DisplaySettings &applyFullscreen() const;
+	const DisplaySettings &applyWindowSize() const;
+
+  public:
+	DisplaySettings();
+	DisplaySettings(DisplaySettings &&other) noexcept = default;
+	DisplaySettings(const DisplaySettings &other) = default;
+	DisplaySettings &operator=(DisplaySettings &&other) noexcept = default;
+	DisplaySettings &operator=(const DisplaySettings &other) = default;
+	~DisplaySettings() noexcept override = default;
+
+	Resolution	getResolution() const noexcept;
+	std::string getResolutionLabel() const;
+	void		setResolution(std::size_t index) noexcept;
+	void		cycleResolution() noexcept;
+	bool		isFullscreen() const noexcept;
+	void		setFullscreen(bool fullscreen) noexcept;
+	float		getFpsLimit() const noexcept;
+	void		setFpsLimit(float limit) noexcept;
+
+	const DisplaySettings &apply() const;
+
+	bool saveToFile(const std::string &path) const;
+	bool loadFromFile(const std::string &path);
+
+	std::string_view className() const noexcept override;
+};
+
+#endif // DISPLAYSETTINGS_HPP
