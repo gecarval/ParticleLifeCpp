@@ -31,8 +31,11 @@ class World : public Object {
 	raylib::Vector2 wrappedDelta(raylib::Vector2 from,
 								 raylib::Vector2 to) const noexcept;
 	World		   &computeForces() noexcept;
+	bool			isSmallGrid() const noexcept;
 	World		   &integrate() noexcept;
 
+	template <typename RunVisitor>
+	void forEachNeighborRun(std::size_t index, RunVisitor &&visitRun) const;
 	template <typename Visitor>
 	void forEachNeighbor(std::size_t index, Visitor &&visit) const;
 	template <typename Visitor>

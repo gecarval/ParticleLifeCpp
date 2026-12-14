@@ -19,42 +19,57 @@ static float wrapOffset(std::size_t unwrappedIndex, std::size_t count,
 	return 0.0f;
 }
 
-template <typename Visitor>
-void World::forEachNeighbor(std::size_t index, Visitor &&visit) const {
-	const std::size_t cols = _grid.getCols();
-	const std::size_t rows = _grid.getRows();
-	if (cols < _searchSpan || rows < _searchSpan) {
-		forEachNeighborSmallGrid(index, visit);
-		return;
-	}
-
+template <typename RunVisitor>
+void World::forEachNeighborRun(std::size_t index, RunVisitor &&visitRun) const {
+	const std::size_t	  cols = _grid.getCols();
+	const std::size_t	  rows = _grid.getRows();
 	const raylib::Vector2 position = _particles[index].getPosition();
 	const std::size_t	  col = _grid.getColumn(position.x);
 	const std::size_t	  row = _grid.getRow(position.y);
+	const bool wrapsX = col < _cellsPerRange || col + _cellsPerRange >= cols;
+	const std::size_t firstCol = col - _cellsPerRange;
+	const std::size_t lastCol = col + _cellsPerRange;
 
 	for (std::size_t dy = 0; dy < _searchSpan; ++dy) {
 		const std::size_t unwrappedRow = row + rows + dy - _cellsPerRange;
 		const std::size_t neighborRow = unwrappedRow % rows;
 		const float		  offsetY = wrapOffset(unwrappedRow, rows, _size.y);
 
+		// A row's cells are contiguous unless the span wraps.
+		if (!wrapsX) {
+			visitRun(_grid.getCellBegin(firstCol, neighborRow),
+					 _grid.getCellEnd(lastCol, neighborRow),
+					 raylib::Vector2(position.x, position.y - offsetY));
+			continue;
+		}
 		for (std::size_t dx = 0; dx < _searchSpan; ++dx) {
 			const std::size_t unwrappedCol = col + cols + dx - _cellsPerRange;
 			const std::size_t neighborCol = unwrappedCol % cols;
 			const float		  offsetX = wrapOffset(unwrappedCol, cols, _size.x);
 			const raylib::Vector2 origin(position.x - offsetX,
 										 position.y - offsetY);
-			const std::size_t	  begin =
-				_grid.getCellBegin(neighborCol, neighborRow);
-			const std::size_t end = _grid.getCellEnd(neighborCol, neighborRow);
-
-			for (std::size_t j = begin; j < end; ++j) {
-				if (j == index) continue;
-				const Particle		 &other = _particles[j];
-				const raylib::Vector2 direction = other.getPosition() - origin;
-				visit(other, direction, direction.LengthSqr());
-			}
+			visitRun(_grid.getCellBegin(neighborCol, neighborRow),
+					 _grid.getCellEnd(neighborCol, neighborRow), origin);
 		}
 	}
+}
+
+template <typename Visitor>
+void World::forEachNeighbor(std::size_t index, Visitor &&visit) const {
+	if (isSmallGrid()) {
+		forEachNeighborSmallGrid(index, visit);
+		return;
+	}
+	forEachNeighborRun(index, [this, index, &visit](std::size_t		begin,
+													std::size_t		end,
+													raylib::Vector2 origin) {
+		for (std::size_t j = begin; j < end; ++j) {
+			if (j == index) continue;
+			const Particle		 &other = _particles[j];
+			const raylib::Vector2 direction = other.getPosition() - origin;
+			visit(other, direction, direction.LengthSqr());
+		}
+	});
 }
 
 template <typename Visitor>
@@ -141,6 +156,10 @@ raylib::Vector2 World::wrappedDelta(raylib::Vector2 from,
 	else if (delta.y < -halfHeight)
 		delta.y += _size.y;
 	return delta;
+}
+
+bool World::isSmallGrid() const noexcept {
+	return _grid.getCols() < _searchSpan || _grid.getRows() < _searchSpan;
 }
 
 World &World::computeForces() noexcept {
