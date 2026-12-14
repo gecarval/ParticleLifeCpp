@@ -11,7 +11,7 @@ using Json = nlohmann::json;
 
 DisplaySettings::DisplaySettings()
 	: _resolutionIndex(0), _fullscreen(false), _debugView(false),
-	  _fpsLimit(_defaultFpsLimit), _uiScale(1.0f) {
+	  _gpuCompute(true), _fpsLimit(_defaultFpsLimit), _uiScale(1.0f) {
 }
 
 bool DisplaySettings::fitsMonitor(Resolution resolution) noexcept {
@@ -50,6 +50,14 @@ bool DisplaySettings::isFullscreen() const noexcept {
 
 void DisplaySettings::setFullscreen(bool fullscreen) noexcept {
 	_fullscreen = fullscreen;
+}
+
+bool DisplaySettings::isGpuCompute() const noexcept {
+	return _gpuCompute;
+}
+
+void DisplaySettings::setGpuCompute(bool gpuCompute) noexcept {
+	_gpuCompute = gpuCompute;
 }
 
 bool DisplaySettings::isDebugView() const noexcept {
@@ -110,6 +118,7 @@ bool DisplaySettings::saveToFile(const std::string &path) const {
 	json["height"] = resolution.height;
 	json["fullscreen"] = _fullscreen;
 	json["debugView"] = _debugView;
+	json["gpuCompute"] = _gpuCompute;
 	json["fpsLimit"] = _fpsLimit;
 	json["uiScale"] = _uiScale;
 
@@ -137,6 +146,7 @@ bool DisplaySettings::loadFromFile(const std::string &path) {
 				static_cast<std::size_t>(match - _resolutions.begin());
 		setFullscreen(json.value("fullscreen", _fullscreen));
 		setDebugView(json.value("debugView", _debugView));
+		setGpuCompute(json.value("gpuCompute", _gpuCompute));
 		setUiScale(json.value("uiScale", _uiScale));
 		setFpsLimit(static_cast<float>(json.value("fpsLimit", _fpsLimit)));
 	} catch (const Json::exception &) {

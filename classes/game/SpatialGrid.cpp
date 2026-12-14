@@ -3,7 +3,7 @@
 #include <algorithm>
 #include <cmath>
 
-static std::size_t cellsAlong(float length, float cellSize) noexcept {
+std::size_t SpatialGrid::cellsAlong(float length, float cellSize) noexcept {
 	if (!(cellSize > 0.0f)) return SpatialGrid::_maxCellsPerAxis;
 	const float count = std::floor(length / cellSize);
 	if (count < 1.0f) return 1;

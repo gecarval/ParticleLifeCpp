@@ -46,6 +46,8 @@ GAME_SRC := $(GAME_DIR)/AttractionPattern.cpp \
             $(GAME_DIR)/ParticleSprites.cpp \
             $(GAME_DIR)/SpatialGrid.cpp \
             $(GAME_DIR)/World.cpp \
+            $(GAME_DIR)/GLFunctions.cpp \
+            $(GAME_DIR)/GpuSimulation.cpp \
             $(GAME_DIR)/AttractionMatrix.cpp \
             $(GAME_DIR)/PanelBuilder.cpp \
             $(GAME_DIR)/CameraController.cpp \
@@ -67,6 +69,9 @@ HEADERS := $(INCLUDE_DIR)/json.hpp \
 		   $(GAME_DIR)/ParticleSprites.hpp \
 		   $(GAME_DIR)/SpatialGrid.hpp \
 		   $(GAME_DIR)/World.hpp \
+		   $(GAME_DIR)/GLFunctions.hpp \
+		   $(GAME_DIR)/GpuShaders.hpp \
+		   $(GAME_DIR)/GpuSimulation.hpp \
 		   $(UI_DIR)/Focus.hpp \
 		   $(UI_DIR)/UI.hpp \
 		   $(UI_DIR)/Button.hpp \

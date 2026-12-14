@@ -1,5 +1,6 @@
 #include "CameraController.hpp"
 #include "DisplaySettings.hpp"
+#include "GpuSimulation.hpp"
 #include "Interface.hpp"
 #include "ParticleSprites.hpp"
 #include "SimulationSettings.hpp"
@@ -11,13 +12,16 @@ constexpr int  minWindowWidth = 640;
 constexpr int  minWindowHeight = 360;
 constexpr char windowTitle[] = "Particle Life";
 
+// raylib links GLFW statically; its loader gives access to GL 4.3 functions.
+extern "C" gl::Proc glfwGetProcAddress(const char *name);
+
 void DrawWorldBorder(const World &world) {
 	const raylib::Vector2 size = world.getSize();
 	DrawRectangleLines(0, 0, static_cast<int>(size.x), static_cast<int>(size.y),
 					   DARKGRAY);
 }
 
-void Draw(raylib::Window &window, CameraController &camera, const World &world,
+void Draw(raylib::Window &window, CameraController &camera, World &world,
 		  const ParticleSprites &sprites, const Interface &interface) {
 	window.BeginDrawing().ClearBackground();
 
@@ -41,6 +45,7 @@ int main(void) {
 	SimulationSettings &settings = SimulationSettings::instance();
 	settings.loadFromFile(Interface::_settingsPath);
 	World world(settings.getWorldSize(), settings, settings.getParticleCount());
+	world.attachGpu(GpuSimulation::create(glfwGetProcAddress));
 	CameraController camera;
 	Interface		 interface(world, camera, settings, display);
 
@@ -51,7 +56,8 @@ int main(void) {
 	while (!window.ShouldClose()) {
 		const bool mouseOverUI = interface.update();
 		camera.update(mouseOverUI, interface.isTyping());
-		world.update();
+		world.setGpuCompute(display.isGpuCompute() && !interface.isDebugView())
+			.update();
 		Draw(window, camera, world, sprites, interface);
 	}
 	return (0);

@@ -139,6 +139,10 @@ raylib::Vector2 Particle::getPosition() const noexcept {
 	return _pos;
 }
 
+raylib::Vector2 Particle::getVelocity() const noexcept {
+	return _vel;
+}
+
 std::uint8_t Particle::getType() const noexcept {
 	return _type;
 }

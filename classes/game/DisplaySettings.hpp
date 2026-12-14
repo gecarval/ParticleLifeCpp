@@ -29,6 +29,7 @@ class DisplaySettings : public Object {
 	std::size_t _resolutionIndex;
 	bool		_fullscreen;
 	bool		_debugView;
+	bool		_gpuCompute;
 	int			_fpsLimit;
 	float		_uiScale;
 
@@ -57,6 +58,8 @@ class DisplaySettings : public Object {
 	void		setFullscreen(bool fullscreen) noexcept;
 	bool		isDebugView() const noexcept;
 	void		setDebugView(bool debugView) noexcept;
+	bool		isGpuCompute() const noexcept;
+	void		setGpuCompute(bool gpuCompute) noexcept;
 	float		getFpsLimit() const noexcept;
 	void		setFpsLimit(float limit) noexcept;
 	float		getUiScale() const noexcept;

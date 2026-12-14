@@ -228,6 +228,14 @@ Interface &Interface::buildDisplayPage(FlexBox &page) {
 			})
 		.labelButton(
 			[this] {
+				if (!_world.hasGpu())
+					return std::string("Compute: CPU (no GPU)");
+				return std::string("Compute: ") +
+					   (_display.isGpuCompute() ? "GPU" : "CPU");
+			},
+			[this] { _display.setGpuCompute(!_display.isGpuCompute()); })
+		.labelButton(
+			[this] {
 				return std::string("Fullscreen: ") +
 					   (_display.isFullscreen() ? "On" : "Off");
 			},

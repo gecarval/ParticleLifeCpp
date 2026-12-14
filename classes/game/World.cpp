@@ -1,5 +1,7 @@
 #include "World.hpp"
 
+#include "GpuSimulation.hpp"
+
 #include <algorithm>
 
 static constexpr raylib::Color debugAttractionRadiusColor =
@@ -108,11 +110,46 @@ void World::forEachNeighborSmallGrid(std::size_t index, Visitor &visit) const {
 World::World(raylib::Vector2 size, SimulationSettings &settings,
 			 std::size_t count)
 	: _size(size), _settings(settings), _gridIsValid(false),
-	  _rng(std::random_device{}()) {
+	  _rng(std::random_device{}()), _useGpu(false), _gpuAhead(false),
+	  _cpuDirty(true) {
 	spawn(count);
 }
 
+World::~World() noexcept = default;
+
+World &World::attachGpu(std::unique_ptr<GpuSimulation> gpu) {
+	pullFromGpu();
+	_gpu = std::move(gpu);
+	_cpuDirty = true;
+	return *this;
+}
+
+bool World::hasGpu() const noexcept {
+	return _gpu != nullptr;
+}
+
+World &World::setGpuCompute(bool enabled) noexcept {
+	_useGpu = enabled;
+	return *this;
+}
+
+World &World::pullFromGpu() {
+	if (!_gpu || !_gpuAhead) return *this;
+	_gpu->download(_particles);
+	_gpuAhead = false;
+	_gridIsValid = false;
+	return *this;
+}
+
+World &World::pushToGpu() {
+	if (!_gpu || !_cpuDirty) return *this;
+	_gpu->upload(_particles);
+	_cpuDirty = false;
+	return *this;
+}
+
 World &World::spawn(std::size_t count) {
+	pullFromGpu();
 	std::uniform_real_distribution<float> x(0.0f, _size.x);
 	std::uniform_real_distribution<float> y(0.0f, _size.y);
 	std::uniform_int_distribution<int>	  type(
@@ -123,16 +160,29 @@ World &World::spawn(std::size_t count) {
 			raylib::Vector2(x(_rng), y(_rng)), raylib::Vector2::Zero(),
 			raylib::Vector2::Zero(), static_cast<std::uint8_t>(type(_rng)));
 	_gridIsValid = false;
+	_cpuDirty = true;
 	return *this;
 }
 
 World &World::clear() noexcept {
 	_particles.clear();
 	_gridIsValid = false;
+	_gpuAhead = false;
+	_cpuDirty = true;
 	return *this;
 }
 
 World &World::update() {
+	if (!_gpu || !_useGpu) return updateOnCpu();
+	pushToGpu();
+	_gpu->step(_settings, _size);
+	_gpuAhead = true;
+	_gridIsValid = false;
+	return *this;
+}
+
+World &World::updateOnCpu() {
+	pullFromGpu();
 	const float cellSize =
 		_settings.getAttractionDistance() / static_cast<float>(_cellsPerRange);
 	_grid.rebuild(_particles, _size, cellSize);
@@ -140,6 +190,7 @@ World &World::update() {
 	cacheNeighborData();
 	computeForces();
 	integrate();
+	_cpuDirty = true;
 	return *this;
 }
 
@@ -224,7 +275,12 @@ World &World::integrate() noexcept {
 	return *this;
 }
 
-const World &World::draw(const ParticleSprites &sprites) const noexcept {
+World &World::draw(const ParticleSprites &sprites) {
+	if (_gpu) {
+		pushToGpu();
+		_gpu->draw(_settings);
+		return *this;
+	}
 	for (const Particle &particle : _particles)
 		particle.draw(sprites, _settings);
 	return *this;
@@ -261,11 +317,13 @@ raylib::Vector2 World::getSize() const noexcept {
 	return _size;
 }
 
-World &World::setSize(raylib::Vector2 size) noexcept {
+World &World::setSize(raylib::Vector2 size) {
+	pullFromGpu();
 	_size.x = std::max(size.x, minWorldLength);
 	_size.y = std::max(size.y, minWorldLength);
 	for (Particle &particle : _particles) particle.wrap(_size);
 	_gridIsValid = false;
+	_cpuDirty = true;
 	return *this;
 }
 

@@ -58,6 +58,7 @@ class Particle {
 						 const SimulationSettings &settings) const noexcept;
 
 	raylib::Vector2 getPosition() const noexcept;
+	raylib::Vector2 getVelocity() const noexcept;
 	std::uint8_t	getType() const noexcept;
 };
 

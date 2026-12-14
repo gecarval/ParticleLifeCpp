@@ -12,6 +12,8 @@ class SpatialGrid {
   public:
 	static constexpr std::size_t _maxCellsPerAxis = 1024;
 
+	static std::size_t cellsAlong(float length, float cellSize) noexcept;
+
   private:
 	float					   _cellWidth;
 	float					   _cellHeight;
