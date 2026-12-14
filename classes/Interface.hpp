@@ -3,6 +3,7 @@
 
 #include "CameraController.hpp"
 #include "ContextMenu.hpp"
+#include "DisplaySettings.hpp"
 #include "FlexBox.hpp"
 #include "Focus.hpp"
 #include "Object.hpp"
@@ -20,6 +21,7 @@ class Interface : public Object {
 	World				  &_world;
 	CameraController	  &_camera;
 	SimulationSettings	  &_settings;
+	DisplaySettings		  &_display;
 	Focus				   _focus;
 	FlexBox				   _panel;
 	ContextMenu			   _menu;
@@ -30,6 +32,7 @@ class Interface : public Object {
 
 	static constexpr float		 _rightClickMaxDrag = 5.0f;
 	static constexpr const char *_settingsPath = "settings.json";
+	static constexpr const char *_displayPath = "display.json";
 
 	Interface &buildSettingsPanel();
 	FlexBox	  &addPage();
@@ -37,6 +40,7 @@ class Interface : public Object {
 	Interface &buildForcesPage(FlexBox &page);
 	Interface &buildWorldPage(FlexBox &page);
 	Interface &buildTablePage(FlexBox &page);
+	Interface &buildDisplayPage(FlexBox &page);
 	Interface &showPage(std::size_t index);
 	Interface &buildContextMenu();
 	Interface &handleShortcuts();
@@ -45,12 +49,16 @@ class Interface : public Object {
 	Interface &respawn();
 	Interface &saveSettings();
 	Interface &loadSettings();
+	Interface &saveDisplay();
+	Interface &loadDisplay();
+	Interface &applyDisplay();
 	Interface &toggleDebugView() noexcept;
 	Interface &toggleSettings() noexcept;
 
   public:
 	Interface(World &world, CameraController &camera,
-			  SimulationSettings &settings, std::size_t spawnCount = 2000);
+			  SimulationSettings &settings, DisplaySettings &display,
+			  std::size_t spawnCount = 2000);
 	Interface(Interface &&other) = delete;
 	Interface(const Interface &other) = delete;
 	Interface &operator=(Interface &&other) = delete;

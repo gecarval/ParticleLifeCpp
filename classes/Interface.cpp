@@ -4,8 +4,9 @@
 #include "TabBar.hpp"
 
 Interface::Interface(World &world, CameraController &camera,
-					 SimulationSettings &settings, std::size_t spawnCount)
-	: _world(world), _camera(camera), _settings(settings),
+					 SimulationSettings &settings, DisplaySettings &display,
+					 std::size_t spawnCount)
+	: _world(world), _camera(camera), _settings(settings), _display(display),
 	  _panel("Settings (Tab)", raylib::Vector2(10, 40)), _debugView(false),
 	  _spawnCount(spawnCount), _rightPressPosition(raylib::Vector2::Zero()) {
 	buildSettingsPanel();
@@ -14,12 +15,13 @@ Interface::Interface(World &world, CameraController &camera,
 
 Interface &Interface::buildSettingsPanel() {
 	const std::vector<std::string> tabs = {"Particles", "Forces", "World",
-										   "Table"};
+										   "Table", "Display"};
 	_panel.add<TabBar>(tabs, [this](std::size_t index) { showPage(index); });
 	buildParticlesPage(addPage());
 	buildForcesPage(addPage());
 	buildWorldPage(addPage());
 	buildTablePage(addPage());
+	buildDisplayPage(addPage());
 	return showPage(0);
 }
 
@@ -109,6 +111,36 @@ Interface &Interface::buildTablePage(FlexBox &page) {
 	return *this;
 }
 
+Interface &Interface::buildDisplayPage(FlexBox &page) {
+	PanelBuilder(page, _settings)
+		.labelButton([this] { return _display.getResolutionLabel(); },
+					 [this] {
+						 _display.cycleResolution();
+						 if (_display.isFullscreen())
+							 _display.setFullscreen(false);
+						 applyDisplay();
+					 })
+		.labelButton(
+			[this] {
+				return std::string("Fullscreen: ") +
+					   (_display.isFullscreen() ? "On" : "Off");
+			},
+			[this] {
+				_display.setFullscreen(!_display.isFullscreen());
+				applyDisplay();
+			})
+		.slider(
+			"FPS limit (0 = off)", 0, 240, 10,
+			[this] { return _display.getFpsLimit(); },
+			[this](float value) {
+				_display.setFpsLimit(value);
+				SetTargetFPS(static_cast<int>(_display.getFpsLimit()));
+			})
+		.button("Save display", [this] { saveDisplay(); })
+		.button("Load display", [this] { loadDisplay(); });
+	return *this;
+}
+
 Interface &Interface::buildContextMenu() {
 	_menu.addItem("Randomize attraction",
 				  [this] { _settings.randomizeAttraction(); });
@@ -172,6 +204,29 @@ Interface &Interface::loadSettings() {
 		TraceLog(LOG_INFO, "Settings loaded from %s", _settingsPath);
 	else
 		TraceLog(LOG_WARNING, "Could not load settings from %s", _settingsPath);
+	return *this;
+}
+
+Interface &Interface::saveDisplay() {
+	if (_display.saveToFile(_displayPath))
+		TraceLog(LOG_INFO, "Display saved to %s", _displayPath);
+	else
+		TraceLog(LOG_WARNING, "Could not save display to %s", _displayPath);
+	return *this;
+}
+
+Interface &Interface::loadDisplay() {
+	if (!_display.loadFromFile(_displayPath)) {
+		TraceLog(LOG_WARNING, "Could not load display from %s", _displayPath);
+		return *this;
+	}
+	TraceLog(LOG_INFO, "Display loaded from %s", _displayPath);
+	return applyDisplay();
+}
+
+Interface &Interface::applyDisplay() {
+	_focus.releaseAll();
+	_display.apply();
 	return *this;
 }
 

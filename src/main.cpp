@@ -1,4 +1,5 @@
 #include "CameraController.hpp"
+#include "DisplaySettings.hpp"
 #include "Interface.hpp"
 #include "ParticleSprites.hpp"
 #include "SimulationSettings.hpp"
@@ -6,8 +7,9 @@
 #include "Window.hpp"
 #include "World.hpp"
 
-constexpr int	windowWidth = 1280;
-constexpr int	windowHeight = 720;
+constexpr char	displayPath[] = "display.json";
+constexpr int	minWindowWidth = 640;
+constexpr int	minWindowHeight = 360;
 constexpr char	windowTitle[] = "Particle Life";
 constexpr float worldWidth = 4000.0f;
 constexpr float worldHeight = 3000.0f;
@@ -34,15 +36,21 @@ void Draw(raylib::Window &window, CameraController &camera, const World &world,
 }
 
 int main(void) {
-	raylib::Window		window(windowWidth, windowHeight, windowTitle);
+	DisplaySettings display;
+	display.loadFromFile(displayPath);
+	const DisplaySettings::Resolution resolution = display.getResolution();
+	raylib::Window		window(resolution.width, resolution.height, windowTitle,
+							   FLAG_WINDOW_RESIZABLE);
 	ParticleSprites		sprites;
 	SimulationSettings &settings = SimulationSettings::instance();
 	World			 world(raylib::Vector2(worldWidth, worldHeight), settings,
 						   initialParticles);
 	CameraController camera;
-	Interface		 interface(world, camera, settings, initialParticles);
+	Interface interface(world, camera, settings, display, initialParticles);
 
 	SetExitKey(KEY_NULL);
+	SetWindowMinSize(minWindowWidth, minWindowHeight);
+	display.apply();
 	camera.fitTo(world.getSize());
 	while (!window.ShouldClose()) {
 		const bool mouseOverUI = interface.update();
