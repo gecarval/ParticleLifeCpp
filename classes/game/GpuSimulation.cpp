@@ -260,8 +260,7 @@ GpuSimulation::draw(const SimulationSettings &settings) const {
 				   SimulationSettings::_maxTypes, palette.data());
 	gl::BindBufferBase(GL_SHADER_STORAGE_BUFFER, StateA, _buffers[StateA]);
 	gl::BindBufferBase(GL_SHADER_STORAGE_BUFFER, TypeA, _buffers[TypeA]);
-	// raylib culls back faces and its 2D projection flips Y, which would turn
-	// the quads around; discs are symmetric, so draw both windings.
+	// raylib's flipped 2D projection turns these quads into back faces.
 	rlDisableBackfaceCulling();
 	gl::BindVertexArray(_vertexArray);
 	gl::DrawArraysInstanced(GL_TRIANGLES, 0, 6, static_cast<GLsizei>(_count));

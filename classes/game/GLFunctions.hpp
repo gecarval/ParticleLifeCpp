@@ -3,10 +3,7 @@
 
 #include <GL/glcorearb.h>
 
-// The bundled raylib is built for OpenGL 3.3 and gets a 3.3 context, so the
-// compute and storage-buffer entry points are loaded here at runtime through
-// the context's proc-address function (glfwGetProcAddress in the app). They
-// work on a 4.3+ context, or on an older one that exposes the ARB extensions.
+// Compute shader functions, loaded at runtime since raylib only loads GL 3.3.
 namespace gl {
 
 using Proc = void (*)();
@@ -54,10 +51,7 @@ using Loader = Proc (*)(const char *name);
 GL_FUNCTIONS(GL_DECLARE_FUNCTION)
 #undef GL_DECLARE_FUNCTION
 
-// Loads every function and checks compute shaders are usable.
-bool load(Loader loader) noexcept;
-// #version line (plus extension directives on pre-4.3 contexts) to put in
-// front of every shader for the given stage.
+bool		load(Loader loader) noexcept;
 const char *shaderHeader(GLenum stage) noexcept;
 
 } // namespace gl

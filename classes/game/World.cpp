@@ -238,9 +238,7 @@ World &World::computeForces() noexcept {
 	const float			   *ys = _neighborY.data();
 	const std::uint8_t	   *types = _neighborType.data();
 
-	// Particles are sorted by cell and cluster, so equal-sized static chunks
-	// carry very unequal neighbour counts. Dynamic chunks keep every thread
-	// busy and stop one preempted thread from stalling the whole frame.
+	// Clusters make the work uneven, so hand out small chunks.
 #pragma omp parallel for schedule(dynamic, _forceChunkSize)
 	for (std::size_t i = 0; i < count; ++i) {
 		Particle &particle = _particles[i];

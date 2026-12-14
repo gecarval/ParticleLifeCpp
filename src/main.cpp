@@ -12,7 +12,7 @@ constexpr int  minWindowWidth = 640;
 constexpr int  minWindowHeight = 360;
 constexpr char windowTitle[] = "Particle Life";
 
-// raylib links GLFW statically; its loader gives access to GL 4.3 functions.
+// GLFW is linked inside raylib.
 extern "C" gl::Proc glfwGetProcAddress(const char *name);
 
 void DrawWorldBorder(const World &world) {

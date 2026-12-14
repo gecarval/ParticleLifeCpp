@@ -14,9 +14,7 @@
 #include <string_view>
 #include <vector>
 
-// Runs the whole simulation step in OpenGL 4.3 compute shaders (grid build,
-// counting sort, forces, integration) and draws the particles straight from
-// the GPU buffers with one instanced draw call.
+// Simulation step in compute shaders, drawn with one instanced call.
 class GpuSimulation : public Object {
   private:
 	enum Binding : GLuint {
@@ -65,7 +63,7 @@ class GpuSimulation : public Object {
 						 raylib::Vector2 worldSize, const Grid &grid) const;
 
   public:
-	// Returns nullptr when the context lacks OpenGL 4.3 or a shader fails.
+	// Returns nullptr when compute shaders are unavailable.
 	static std::unique_ptr<GpuSimulation> create(gl::Loader loader);
 
 	GpuSimulation(GpuSimulation &&other) = delete;

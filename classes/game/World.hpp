@@ -21,8 +21,7 @@ class World : public Object {
   private:
 	raylib::Vector2		  _size;
 	std::vector<Particle> _particles;
-	// Positions and types copied out in grid order: the force loop scans
-	// these contiguous arrays instead of whole Particle structs.
+	// Positions and types in grid order for the force loop.
 	std::vector<float>		  _neighborX;
 	std::vector<float>		  _neighborY;
 	std::vector<std::uint8_t> _neighborType;
@@ -30,16 +29,14 @@ class World : public Object {
 	SimulationSettings		 &_settings;
 	bool					  _gridIsValid;
 	std::mt19937			  _rng;
-	// Optional GPU backend. _gpuAhead: its buffers are newer than
-	// _particles; _cpuDirty: _particles are newer than its buffers.
+	// _gpuAhead: GPU copy is newer. _cpuDirty: _particles are newer.
 	std::unique_ptr<GpuSimulation> _gpu;
 	bool						   _useGpu;
 	bool						   _gpuAhead;
 	bool						   _cpuDirty;
 
 	static constexpr std::size_t _forceChunkSize = 64;
-	// Cells are 1/_cellsPerRange of the attraction range, so neighbours sit
-	// within _cellsPerRange cells; smaller cells mean fewer far-away checks.
+	// Cells are half the attraction range, so search 2 cells each way.
 	static constexpr std::size_t _cellsPerRange = 2;
 	static constexpr std::size_t _searchSpan = 2 * _cellsPerRange + 1;
 
