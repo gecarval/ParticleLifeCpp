@@ -401,8 +401,81 @@ def patterns():
     save("patterns.svg", svg(W, H, "".join(body)))
 
 
+# ---------------------------------------------------------------- 6. gpu
+def gpu():
+    W, H = 960, 330
+    defs = marker("m", MUTED)
+    passes = [
+        ("clear", "zero the cell counts"),
+        ("count", "atomicAdd per cell"),
+        ("scan", "prefix sum, 1 workgroup"),
+        ("scatter", "sort by cell"),
+        ("step", "forces + move + wrap"),
+        ("draw", "one instanced call"),
+    ]
+    body = [text(W / 2, 40, "One frame on the GPU: particles never leave video memory", 20, TEXT, "bold")]
+    bw, gap, y = 136, 20, 90
+    for i, (title, sub) in enumerate(passes):
+        x = 22 + i * (bw + gap)
+        last = i == len(passes) - 1
+        body.append(rect(x, y, bw, 96, PANEL, 12, f"stroke='{FOCUS if last else NEIGH}' stroke-opacity='0.6'"))
+        body.append(text(x + bw / 2, y + 42, title, 18, FOCUS if last else TEXT, "bold"))
+        body.append(text(x + bw / 2, y + 68, sub, 12, MUTED))
+        if not last:
+            body.append(arrow(x + bw + 2, y + 48, x + bw + gap - 2, y + 48, MUTED, 2, "m"))
+    body.append(rect(22, 222, W - 44, 64, "#25324a", 12))
+    body.append(text(W / 2, 250, "Storage buffers: state A/B (position, velocity) · types · cell counts · cell starts · attraction table", 14, TEXT))
+    body.append(text(W / 2, 272, "the step reads the sorted copy B and writes A, which the vertex shader reads to place each disc", 13, MUTED))
+    body.append(text(W / 2, H - 14, "compute shaders through ARB extensions on raylib's OpenGL 3.3 context, or native 4.3", 13, MUTED))
+    save("gpu.svg", svg(W, H, "".join(body), defs))
+
+
+# ---------------------------------------------------------------- 7. bench
+def bench():
+    """Median ms per step, 4000 x 3000 world, default forces, i5-4440 and RTX 3050."""
+    W, H = 960, 440
+    counts = ["2 000", "20 000", "100 000", "200 000"]
+    series = [
+        ("CPU grid (main)", "#0284c7", [0.333, 16.6, 399, 1611]),
+        ("CPU SoA + SIMD", "#d97706", [0.306, 6.58, 91.5, 332]),
+        ("GPU compute", "#db2777", [0.071, 0.310, 3.74, 14.1]),
+    ]
+    left, right, top, bottom = 90, 930, 80, 370
+    low, high = -2, 4
+
+    def py(ms):
+        return bottom - (math.log10(ms) - low) / (high - low) * (bottom - top)
+
+    body = [text(left, 34, "Time per simulation step (lower is better)", 20, TEXT, "bold", "start")]
+    for exp in range(low, high + 1):
+        y = py(10 ** exp)
+        label = f"{10 ** exp:g} ms"
+        body.append(f"<line x1='{left}' y1='{y:.1f}' x2='{right}' y2='{y:.1f}' stroke='{GRID}' stroke-width='1'/>")
+        body.append(text(left - 10, y + 4, label, 12, MUTED, anchor="end"))
+    group = (right - left) / len(counts)
+    bar = 46
+    for g, count in enumerate(counts):
+        gx = left + g * group + (group - 3 * bar - 4) / 2
+        for k, (_, color, values) in enumerate(series):
+            ms = values[g]
+            x, y = gx + k * (bar + 2), py(ms)
+            body.append(f"<path d='M{x:.1f},{bottom} V{y + 4:.1f} Q{x:.1f},{y:.1f} {x + 4:.1f},{y:.1f} "
+                        f"H{x + bar - 4:.1f} Q{x + bar:.1f},{y:.1f} {x + bar:.1f},{y + 4:.1f} V{bottom} Z' fill='{color}'/>")
+            body.append(text(x + bar / 2, y - 6, f"{ms:g}", 11, TEXT))
+        body.append(text(left + g * group + group / 2, bottom + 22, f"{count} particles", 14, TEXT))
+    x = left
+    for name, color, _ in series:
+        body.append(rect(x, 50, 12, 12, color, 3))
+        body.append(text(x + 18, 60, name, 13, MUTED, anchor="start"))
+        x += 40 + len(name) * 7
+    body.append(text(right, H - 14, "log scale · 4000 × 3000 world · default forces · i5-4440 (4 cores) · RTX 3050", 12, MUTED, anchor="end"))
+    save("bench.svg", svg(W, H, "".join(body)))
+
+
 hero()
 forces()
 table()
 grid()
 patterns()
+gpu()
+bench()
