@@ -29,15 +29,16 @@ static raylib::Color colorFromJson(const Json &value, raylib::Color fallback) {
 }
 
 SimulationSettings::SimulationSettings()
-	: _typeCount(4), _palette(makeDefaultPalette()), _radius(5.0f),
-	  _attractionDistance(200.0f), _repulsionDistance(20.0f), _friction(0.1f),
-	  _worldSize(4000.0f, 3000.0f), _particleCount(2000), _forces(),
-	  _rng(std::random_device{}()) {
+	: _typeCount(4), _palette(makeDefaultPalette()), _radius(_defaultRadius),
+	  _attractionDistance(_defaultAttractionDistance),
+	  _repulsionDistance(_defaultRepulsionDistance),
+	  _friction(_defaultFriction), _worldSize(4000.0f, 3000.0f),
+	  _particleCount(2000), _forces(), _rng(std::random_device{}()) {
 	_forces.attractionDistSqr = _attractionDistance * _attractionDistance;
 	_forces.repulsionDistSqr = _repulsionDistance * _repulsionDistance;
-	_forces.repulsionStrength = 1.0f;
+	_forces.repulsionStrength = _defaultRepulsionStrength;
 	_forces.coreDistSqr = _radius * _radius;
-	_forces.strength = 50.0f;
+	_forces.strength = _defaultForceStrength;
 	randomizeAttraction();
 }
 

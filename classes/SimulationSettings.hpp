@@ -51,6 +51,14 @@ class SimulationSettings : public Object {
 	static constexpr float _minRadius = 0.5f;
 	static constexpr float _maxRadius = 100.0f;
 
+	static constexpr float _defaultRadius = 5.0f;
+	static constexpr float _defaultAttractionDistance = 200.0f;
+	static constexpr float _defaultRepulsionDistance = 20.0f;
+	// Stronger than the strongest attraction (1.0) so particles keep apart.
+	static constexpr float _defaultRepulsionStrength = 3.0f;
+	static constexpr float _defaultForceStrength = 50.0f;
+	static constexpr float _defaultFriction = 0.1f;
+
 	SimulationSettings();
 	SimulationSettings &notifyRadiusChanged();
 
