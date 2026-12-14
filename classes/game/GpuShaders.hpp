@@ -1,7 +1,9 @@
 #ifndef GPUSHADERS_HPP
 #define GPUSHADERS_HPP
 
-// GLSL sources for GpuSimulation. Buffer bindings are shared by every pass:
+// GLSL sources for GpuSimulation, without a #version line: GpuSimulation
+// prepends one for the context (430, or 330 plus the ARB extensions that
+// raylib's 3.3 context exposes). Buffer bindings are shared by every pass:
 //   0 stateA  vec4(pos, vel), simulation output, read by the renderer
 //   1 typeA   uint
 //   2 stateB  vec4(pos, vel) sorted by grid cell, read by the force pass
@@ -11,8 +13,7 @@
 //   7 attraction float[32 * 32]
 namespace GpuShaders {
 
-inline constexpr const char *clearCells = R"(#version 430
-layout(local_size_x = 256) in;
+inline constexpr const char *clearCells = R"(layout(local_size_x = 256) in;
 layout(std430, binding = 4) writeonly buffer CellCount { uint cellCount[]; };
 uniform uint uCells;
 
@@ -22,8 +23,7 @@ void main() {
 }
 )";
 
-inline constexpr const char *countCells = R"(#version 430
-layout(local_size_x = 256) in;
+inline constexpr const char *countCells = R"(layout(local_size_x = 256) in;
 layout(std430, binding = 0) readonly buffer StateA { vec4 stateA[]; };
 layout(std430, binding = 4) buffer CellCount { uint cellCount[]; };
 layout(std430, binding = 6) writeonly buffer CellSlot { uvec2 cellSlot[]; };
@@ -42,8 +42,7 @@ void main() {
 
 // One workgroup: each thread sums a chunk of cells, the 1024 partial sums are
 // scanned in shared memory, then each thread writes its chunk's offsets.
-inline constexpr const char *scanCells = R"(#version 430
-layout(local_size_x = 1024) in;
+inline constexpr const char *scanCells = R"(layout(local_size_x = 1024) in;
 layout(std430, binding = 4) readonly buffer CellCount { uint cellCount[]; };
 layout(std430, binding = 5) writeonly buffer CellStart { uint cellStart[]; };
 uniform uint uCells;
@@ -75,8 +74,7 @@ void main() {
 }
 )";
 
-inline constexpr const char *scatter = R"(#version 430
-layout(local_size_x = 256) in;
+inline constexpr const char *scatter = R"(layout(local_size_x = 256) in;
 layout(std430, binding = 0) readonly buffer StateA { vec4 stateA[]; };
 layout(std430, binding = 1) readonly buffer TypeA { uint typeA[]; };
 layout(std430, binding = 2) writeonly buffer StateB { vec4 stateB[]; };
@@ -98,8 +96,7 @@ void main() {
 // Same physics as Particle::attract + World::integrate. Neighbours are read
 // from the cell-sorted copy; when a row of the 5x5 search does not wrap its
 // cells are contiguous and scanned as one run.
-inline constexpr const char *step = R"(#version 430
-layout(local_size_x = 256) in;
+inline constexpr const char *step = R"(layout(local_size_x = 256) in;
 layout(std430, binding = 0) writeonly buffer StateA { vec4 stateA[]; };
 layout(std430, binding = 1) writeonly buffer TypeA { uint typeA[]; };
 layout(std430, binding = 2) readonly buffer StateB { vec4 stateB[]; };
@@ -179,8 +176,8 @@ void main() {
 
 // Instanced quads expanded from gl_VertexID; no vertex buffer needed. Discs
 // never shrink below about one pixel so zoomed-out swarms stay visible.
-inline constexpr const char *particleVertex = R"(#version 430
-layout(std430, binding = 0) readonly buffer StateA { vec4 stateA[]; };
+inline constexpr const char *particleVertex =
+	R"(layout(std430, binding = 0) readonly buffer StateA { vec4 stateA[]; };
 layout(std430, binding = 1) readonly buffer TypeA { uint typeA[]; };
 uniform mat4  uMvp;
 uniform float uRadius;
@@ -203,8 +200,7 @@ void main() {
 }
 )";
 
-inline constexpr const char *particleFragment = R"(#version 430
-in vec2 vLocal;
+inline constexpr const char *particleFragment = R"(in vec2 vLocal;
 in vec4 vColor;
 out vec4 fragColor;
 

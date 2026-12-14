@@ -11,7 +11,8 @@
 
 static GLuint compileShader(GLenum stage, const char *source) {
 	const GLuint shader = gl::CreateShader(stage);
-	gl::ShaderSource(shader, 1, &source, nullptr);
+	const char	*sources[] = {gl::shaderHeader(stage), source};
+	gl::ShaderSource(shader, 2, sources, nullptr);
 	gl::CompileShader(shader);
 	GLint compiled = GL_FALSE;
 	gl::GetShaderiv(shader, GL_COMPILE_STATUS, &compiled);
@@ -63,7 +64,8 @@ GpuSimulation::GpuSimulation()
 
 std::unique_ptr<GpuSimulation> GpuSimulation::create(gl::Loader loader) {
 	if (!gl::load(loader)) {
-		TraceLog(LOG_WARNING, "GPU: OpenGL 4.3 unavailable, using the CPU");
+		TraceLog(LOG_WARNING,
+				 "GPU: compute shaders unavailable, using the CPU");
 		return nullptr;
 	}
 	std::unique_ptr<GpuSimulation> simulation(new GpuSimulation());
