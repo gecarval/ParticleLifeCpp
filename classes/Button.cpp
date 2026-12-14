@@ -46,6 +46,11 @@ Button &Button::setLabel(const std::string &label) {
 	return *this;
 }
 
+Button &Button::setOnClick(const std::function<void()> &onClick) {
+	_onClick = onClick;
+	return *this;
+}
+
 std::string_view Button::className() const noexcept {
 	return "Button";
 }

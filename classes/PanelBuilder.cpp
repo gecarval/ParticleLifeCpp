@@ -31,6 +31,17 @@ PanelBuilder &PanelBuilder::button(const std::string		   &label,
 	return *this;
 }
 
+PanelBuilder &
+PanelBuilder::labelButton(const std::function<std::string()> &getLabel,
+						  const std::function<void()>		 &onClick) {
+	Button &button = _page.add<Button>(getLabel(), nullptr);
+	button.setOnClick([&button, getLabel, onClick] {
+		onClick();
+		button.setLabel(getLabel());
+	});
+	return *this;
+}
+
 PanelBuilder &PanelBuilder::attractionMatrix() {
 	_page.add<AttractionMatrix>(_settings);
 	return *this;

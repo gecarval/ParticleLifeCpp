@@ -33,6 +33,8 @@ class PanelBuilder {
 						 const std::function<void(float)> &setValue);
 	PanelBuilder &button(const std::string			 &label,
 						 const std::function<void()> &onClick);
+	PanelBuilder &labelButton(const std::function<std::string()> &getLabel,
+							  const std::function<void()>		 &onClick);
 	PanelBuilder &attractionMatrix();
 	PanelBuilder &minimumFollowsRadius();
 };

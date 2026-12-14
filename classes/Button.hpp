@@ -28,6 +28,7 @@ class Button : public UI {
 
 	const std::string &getLabel() const noexcept;
 	Button			  &setLabel(const std::string &label);
+	Button			  &setOnClick(const std::function<void()> &onClick);
 
 	std::string_view className() const noexcept override;
 };
