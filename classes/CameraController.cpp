@@ -94,7 +94,7 @@ CameraController &CameraController::panWithKeyboard(float dt) {
 }
 
 CameraController &CameraController::zoomWithMouse() {
-	const float wheel = -GetMouseWheelMove();
+	const float wheel = GetMouseWheelMove();
 	if (wheel == 0.0f) return *this;
 	return zoomAt(GetMousePosition(), std::pow(1.0f + _wheelZoomStep, wheel));
 }
