@@ -159,6 +159,14 @@ void SimulationSettings::setParticleCount(std::size_t count) noexcept {
 	_particleCount = std::clamp(count, _minParticles, _maxParticles);
 }
 
+void SimulationSettings::resetForces() noexcept {
+	setAttractionDistance(_defaultAttractionDistance);
+	setRepulsionDistance(_defaultRepulsionDistance);
+	setRepulsionStrength(_defaultRepulsionStrength);
+	setForceStrength(_defaultForceStrength);
+	setFriction(_defaultFriction);
+}
+
 SimulationSettings &
 SimulationSettings::addRadiusListener(const RadiusListener &listener) {
 	if (listener) _radiusListeners.push_back(listener);

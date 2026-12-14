@@ -77,7 +77,8 @@ Interface &Interface::buildForcesPage(FlexBox &page) {
 				 &SimulationSettings::getRepulsionStrength,
 				 &SimulationSettings::setRepulsionStrength)
 		.setting("Friction", 0, 1, 0.01f, &SimulationSettings::getFriction,
-				 &SimulationSettings::setFriction);
+				 &SimulationSettings::setFriction)
+		.button("Reset forces", [this] { _settings.resetForces(); });
 	return *this;
 }
 

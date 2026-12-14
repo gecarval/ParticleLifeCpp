@@ -93,6 +93,7 @@ class SimulationSettings : public Object {
 	void  setForceStrength(float strength) noexcept;
 	float getFriction() const noexcept;
 	void  setFriction(float friction) noexcept;
+	void  resetForces() noexcept;
 
 	raylib::Vector2 getWorldSize() const noexcept;
 	void			setWorldSize(raylib::Vector2 size) noexcept;
