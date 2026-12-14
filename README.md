@@ -1,0 +1,180 @@
+<div align="center">
+
+# 🧬 ParticleLifeCpp
+
+**Thousands of coloured particles, one table of likes and dislikes, and life-like patterns from nothing.**
+
+Pick how each colour feels about every other colour and watch cells, worms and swarms build themselves.
+
+<img src="docs/hero.svg" alt="Coloured particles clumping into small clusters and chains" width="100%" />
+
+<sub>Illustration made with a small Python version of the same rules (<code>docs/make_diagrams.py</code>), not a screenshot of the app.</sub>
+
+<p>
+<img alt="C++20" src="https://img.shields.io/badge/C%2B%2B-20-00599C?logo=cplusplus&logoColor=white" />
+<img alt="raylib" src="https://img.shields.io/badge/raylib-5.5-black?logo=raylib" />
+<img alt="OpenMP" src="https://img.shields.io/badge/OpenMP-parallel-4b8bbe" />
+<img alt="nlohmann/json" src="https://img.shields.io/badge/nlohmann%2Fjson-settings-orange" />
+</p>
+<p>
+<img alt="Code size" src="https://img.shields.io/github/languages/code-size/gecarval/ParticleLifeCpp?color=lightblue" />
+<img alt="Top language" src="https://img.shields.io/github/languages/top/gecarval/ParticleLifeCpp?color=blue" />
+<img alt="Last commit" src="https://img.shields.io/github/last-commit/gecarval/ParticleLifeCpp?color=green" />
+</p>
+
+[Quick start](#-quick-start) · [The rules](#-the-rules) · [Settings](#-settings) · [Controls](#-controls) · [Experiments](#-experiments-to-try) · [Under the hood](#-under-the-hood) · [Performance](#-performance)
+
+</div>
+
+---
+
+## ✨ Why this project
+
+Particle Life has no genome, no goals and no planner. Every particle follows one rule: *push or pull the particles near me, by an amount that depends only on our two colours*. Because the table of amounts is not symmetric (red can love green while green hates red), energy keeps flowing and the world never settles. Membranes, cells that split, hunters and prey all appear on their own.
+
+This version is written for **scale and for playing**: up to **200 000 particles** in a world up to **100 000 × 100 000**, every setting live in an in-game panel, and everything you pick saved to JSON.
+
+## 🚀 Quick start
+
+```bash
+git clone https://github.com/gecarval/ParticleLifeCpp.git
+cd ParticleLifeCpp
+make -j"$(nproc)"     # raylib, raylib-cpp and nlohmann/json are bundled
+./particlelife        # or: make run
+```
+
+> **Requirements:** `g++` with C++20 and OpenMP, `make`, and a Linux desktop with OpenGL 3.3 (X11, or Wayland through XWayland).
+> Other targets: `make re`, `make clean`, `make debug` (runs under Valgrind), `make help`.
+
+## 🧲 The rules
+
+<img src="docs/forces.svg" alt="Force by distance: strong push inside the repulsion range, then a 1/d² pull or push from the table up to the attraction range" width="100%" />
+
+For every pair of particles closer than the **attraction range**:
+
+| Distance | Force | Why |
+|---|---|---|
+| below the **particle size** | clamped to the value at the size | no infinite kick when two particles overlap |
+| below the **repulsion range** | always **−3** (push) | three times the strongest table value, so particles never collapse into a point |
+| up to the **attraction range** | the **table value** for the two colours, from −1 to +1 | this is where the behaviour comes from |
+| beyond it | 0 | lets the grid skip far particles |
+
+Both pull and push get **stronger the closer the particles are**: the acceleration is `direction · force · strength / max(d, size)²`, a 1/d² law like gravity. Then each frame every particle keeps `1 − friction` of its velocity, moves, and wraps around the edges, so the world has no walls.
+
+<img src="docs/table.svg" alt="A 4 by 4 attraction table and how an asymmetric pair chases itself" width="100%" />
+
+## 🧰 Settings
+
+Press `Tab` to open the panel. Every change applies live.
+
+| Tab | Setting | Default | Range |
+|---|---|---:|---:|
+| **Particles** | Particle types | 4 | 1 – 32 |
+| | Particle size | 5 | 1 – 50 |
+| | Particle count | 2 000 | 100 – 200 000 |
+| | *Respawn particles* | | |
+| **Forces** | Force strength | 50 | 0 – 500 |
+| | Attraction range | 200 | 0 – 500 |
+| | Repulsion range | 20 | 0 – 100 |
+| | Repulsion strength | 3 | 0 – 10 |
+| | Friction | 0.1 | 0 – 1 |
+| | *Reset forces* back to the defaults above | | |
+| **World** | World width × height | 4 000 × 3 000 | 500 – 100 000 |
+| | *Fit camera to world* · *Toggle debug view* · *Save / Load settings* | | |
+| **Table** | Attraction table, one cell per colour pair | random | −1 – +1 |
+| | *Randomize attraction* | | |
+| **Display** | Resolution | 1280 × 720 | 720p to 4K |
+| | Fullscreen · FPS limit | off · 60 | up to 1 000 |
+
+**Save settings** writes `settings.json` (world, particles, forces, table, colours) and `display.json` (resolution, fullscreen, FPS, debug view) next to the binary. **Load settings** reads them back and respawns only if the particle count changed.
+
+## 🎮 Controls
+
+<table>
+<tr><th>📷 Camera</th><th>🖱️ Panel and table</th></tr>
+<tr><td valign="top">
+
+| Input | Action |
+|---|---|
+| `W` `A` `S` `D` / arrows | Pan |
+| Mouse wheel | Zoom at the cursor |
+| `Q` / `E` (or `-` / `+`) | Zoom out / in |
+| `RMB` or `MMB` drag | Pan with the mouse |
+
+</td><td valign="top">
+
+| Input | Action |
+|---|---|
+| `Tab` | Show / hide the settings panel |
+| `F3` | Debug view: ranges and force lines |
+| `RMB` click | Quick menu (randomize, respawn, save…) |
+| Wheel on a table cell | Raise / lower that value |
+| `RMB` on a table cell | Set it to 0 |
+| Click a slider value | Type an exact number, `Enter` to apply |
+
+</td></tr>
+</table>
+
+## 🧪 Experiments to try
+
+- **Symmetric world.** Make the table symmetric (cell `[a][b]` = `[b][a]`). The motion dies down into still crystals. Break one pair again and watch it come back to life.
+- **Hunter and prey.** Two types: red → green `+1`, green → red `−1`, both to themselves `+0.3`. Do red packs chase green packs across the map?
+- **Membranes.** One type that likes itself `+1` and a second that likes the first a little `+0.2` but dislikes itself. Does the second wrap around the first like a skin?
+- **No friction.** Drop friction toward 0. Clusters start to vibrate and burst; how low can it go before everything is gas?
+- **Bigger worlds.** 200 000 particles in a 4 000 × 3 000 world is a dense soup. Spread them over 40 000 × 30 000 and many separate colonies appear, and it runs faster too.
+- **Look inside.** Use a few hundred particles and press `F3` to see each particle's ranges and the lines of every pull and push.
+
+## 🔧 Under the hood
+
+<img src="docs/grid.svg" alt="Uniform grid with cells half the attraction range; a particle reads the 5 by 5 cells around it, one memory run per row" width="100%" />
+
+Comparing every particle with every other one is 40 billion checks per frame at 200 000 particles. Instead, the world is split into a **uniform grid** whose cells are **half the attraction range**, rebuilt every frame with a **counting sort**: count particles per cell, prefix-sum the counts into start indices, and scatter the particles so each cell sits in one contiguous slice. A particle then reads only the 5 × 5 cells around it. Half-size cells hug the attraction circle more tightly than 3 × 3 cells of full size, so fewer far particles are checked for nothing.
+
+Because a cell's row neighbours are stored next to each other, each of the 5 rows is read as **one run of memory** instead of 5 separate cells (unless it wraps around the world edge). Forces run on every core with OpenMP in chunks of 64 particles, handed out dynamically so dense clusters do not stall one thread.
+
+```
+ParticleLifeCpp/
+├── src/main.cpp              window, main loop
+├── classes/
+│   ├── World                 particles, force step, integration, drawing
+│   ├── SpatialGrid           counting-sort uniform grid
+│   ├── Particle              the force law
+│   ├── SimulationSettings    forces, table, colours, limits, JSON
+│   ├── DisplaySettings       resolution, fullscreen, FPS, JSON
+│   ├── Interface             tabs, quick menu, save / load
+│   ├── CameraController      pan and zoom
+│   └── UI widgets            FlexBox, TabBar, Slider, Dropdown, Button,
+│                             ContextMenu, AttractionMatrix, PanelBuilder
+├── include/                  bundled raylib, raylib-cpp, nlohmann/json
+├── lib/                      prebuilt raylib 5.5
+└── docs/                     README diagrams (python3 docs/make_diagrams.py docs)
+```
+
+## 📈 Performance
+
+Median time of one `World::update()` with the default forces in the default 4 000 × 3 000 world, on a 4-core Intel i5-4440:
+
+| Particles | Step time | Steps per second |
+|---:|---:|---:|
+| 2 000 | 0.33 ms | ~3 000 |
+| 20 000 | 16.6 ms | ~60 |
+| 100 000 | 399 ms | ~2.5 |
+| 200 000 | 1 611 ms | ~0.6 |
+
+Cost grows with how many neighbours each particle has, so the same count in a bigger world is much cheaper. The FPS limit defaults to 60 so the simulation keeps a steady pace on small worlds.
+
+> 🚧 The [`perf/soa-forces`](https://github.com/gecarval/ParticleLifeCpp/tree/perf/soa-forces) branch goes further: SIMD forces over flat arrays (2.5× to 5× faster on the CPU) and a full GPU path with compute shaders that runs 200 000 particles in about 14 ms per step.
+
+## 📚 Further reading
+
+- Jeffrey Ventrella, [*Clusters*](https://www.ventrella.com/Clusters/), the original particle-life idea
+- Tom Mohr, [*Particle Life*](https://particle-life.com/)
+- Built with [raylib](https://www.raylib.com/), [raylib-cpp](https://github.com/RobLoach/raylib-cpp) and [nlohmann/json](https://github.com/nlohmann/json)
+
+---
+
+<div align="center">
+
+Made by [Gerson Carvalho](https://github.com/gecarval) at 42
+
+</div>
