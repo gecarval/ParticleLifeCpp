@@ -22,6 +22,8 @@ class World : public Object {
 	bool				  _gridIsValid;
 	std::mt19937		  _rng;
 
+	static constexpr std::size_t _forceChunkSize = 64;
+
 	raylib::Vector2 wrappedDelta(raylib::Vector2 from,
 								 raylib::Vector2 to) const noexcept;
 	World		   &computeForces() noexcept;

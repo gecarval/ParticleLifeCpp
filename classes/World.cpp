@@ -143,7 +143,10 @@ World &World::computeForces() noexcept {
 	const std::size_t		count = _particles.size();
 	const Particle::Forces &forces = _settings.getForces();
 
-#pragma omp parallel for schedule(static)
+	// Particles are sorted by cell and cluster, so equal-sized static chunks
+	// carry very unequal neighbour counts. Dynamic chunks keep every thread
+	// busy and stop one preempted thread from stalling the whole frame.
+#pragma omp parallel for schedule(dynamic, _forceChunkSize)
 	for (std::size_t i = 0; i < count; ++i) {
 		Particle &particle = _particles[i];
 		forEachNeighbor(i, [&particle, &forces](const Particle &other,
