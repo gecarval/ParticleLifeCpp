@@ -36,6 +36,7 @@ class UI : public Object {
 
 	virtual bool update(raylib::Vector2 mouse, Focus &focus) = 0;
 	virtual void draw() const = 0;
+	virtual void drawOverlay() const;
 	virtual UI	&setPosition(raylib::Vector2 position);
 
 	UI				 &setSize(raylib::Vector2 size) noexcept;

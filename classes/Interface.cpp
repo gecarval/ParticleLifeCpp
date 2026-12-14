@@ -166,6 +166,7 @@ bool Interface::update() {
 
 const Interface &Interface::draw() const {
 	_panel.draw();
+	_panel.drawOverlay();
 	_menu.draw();
 	DrawFPS(10, 10);
 	return *this;

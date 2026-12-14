@@ -95,6 +95,11 @@ void FlexBox::draw() const {
 	for (const std::unique_ptr<UI> &child : _children) child->draw();
 }
 
+void FlexBox::drawOverlay() const {
+	if (!_visible) return;
+	for (const std::unique_ptr<UI> &child : _children) child->drawOverlay();
+}
+
 void FlexBox::drawFrame() const {
 	const raylib::Rectangle bar = titleBar();
 	DrawRectangleRec(_bounds, _panelColor);

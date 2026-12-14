@@ -46,6 +46,7 @@ class FlexBox : public UI {
 
 	bool	 update(raylib::Vector2 mouse, Focus &focus) override;
 	void	 draw() const override;
+	void	 drawOverlay() const override;
 	FlexBox &setPosition(raylib::Vector2 position) override;
 
 	std::string_view className() const noexcept override;

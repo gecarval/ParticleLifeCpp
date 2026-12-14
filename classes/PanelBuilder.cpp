@@ -2,6 +2,7 @@
 
 #include "AttractionMatrix.hpp"
 #include "Button.hpp"
+#include "Dropdown.hpp"
 
 PanelBuilder::PanelBuilder(FlexBox &page, SimulationSettings &settings) noexcept
 	: _page(page), _settings(settings), _lastSlider(nullptr) {
@@ -39,6 +40,15 @@ PanelBuilder::labelButton(const std::function<std::string()> &getLabel,
 		onClick();
 		button.setLabel(getLabel());
 	});
+	return *this;
+}
+
+PanelBuilder &
+PanelBuilder::dropdown(const std::string					  &label,
+					   const std::vector<std::string>		  &options,
+					   const std::function<std::size_t()>	  &getSelected,
+					   const std::function<void(std::size_t)> &onSelect) {
+	_page.add<Dropdown>(label, options, getSelected, onSelect);
 	return *this;
 }
 

@@ -5,8 +5,10 @@
 #include "SimulationSettings.hpp"
 #include "Slider.hpp"
 
+#include <cstddef>
 #include <functional>
 #include <string>
+#include <vector>
 
 class PanelBuilder {
   public:
@@ -35,6 +37,10 @@ class PanelBuilder {
 						 const std::function<void()> &onClick);
 	PanelBuilder &labelButton(const std::function<std::string()> &getLabel,
 							  const std::function<void()>		 &onClick);
+	PanelBuilder &dropdown(const std::string					  &label,
+						   const std::vector<std::string>		  &options,
+						   const std::function<std::size_t()>	  &getSelected,
+						   const std::function<void(std::size_t)> &onSelect);
 	PanelBuilder &attractionMatrix();
 	PanelBuilder &minimumFollowsRadius();
 };

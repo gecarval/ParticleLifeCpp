@@ -3,6 +3,9 @@
 UI::UI(raylib::Rectangle bounds) noexcept : _bounds(bounds), _visible(true) {
 }
 
+void UI::drawOverlay() const {
+}
+
 UI &UI::setPosition(raylib::Vector2 position) {
 	_bounds.x = position.x;
 	_bounds.y = position.y;
