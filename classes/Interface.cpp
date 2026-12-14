@@ -113,13 +113,14 @@ Interface &Interface::buildTablePage(FlexBox &page) {
 
 Interface &Interface::buildDisplayPage(FlexBox &page) {
 	PanelBuilder(page, _settings)
-		.labelButton([this] { return _display.getResolutionLabel(); },
-					 [this] {
-						 _display.cycleResolution();
-						 if (_display.isFullscreen())
-							 _display.setFullscreen(false);
-						 applyDisplay();
-					 })
+		.dropdown(
+			"Resolution", DisplaySettings::availableResolutionNames(),
+			[this] { return _display.getResolutionIndex(); },
+			[this](std::size_t index) {
+				_display.setResolution(index);
+				_display.setFullscreen(false);
+				applyDisplay();
+			})
 		.labelButton(
 			[this] {
 				return std::string("Fullscreen: ") +

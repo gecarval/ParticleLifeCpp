@@ -24,24 +24,23 @@ DisplaySettings::Resolution DisplaySettings::getResolution() const noexcept {
 	return _resolutions[_resolutionIndex];
 }
 
-std::string DisplaySettings::getResolutionLabel() const {
-	const Resolution resolution = getResolution();
-	return "Resolution: " + std::to_string(resolution.width) + "x" +
-		   std::to_string(resolution.height);
+std::size_t DisplaySettings::getResolutionIndex() const noexcept {
+	return _resolutionIndex;
+}
+
+// Presets are sorted by size, so the ones that fit the monitor are a prefix.
+std::vector<std::string> DisplaySettings::availableResolutionNames() {
+	std::vector<std::string> names;
+	for (const Resolution &resolution : _resolutions) {
+		if (!names.empty() && !fitsMonitor(resolution)) break;
+		names.push_back(std::to_string(resolution.width) + "x" +
+						std::to_string(resolution.height));
+	}
+	return names;
 }
 
 void DisplaySettings::setResolution(std::size_t index) noexcept {
 	_resolutionIndex = std::min(index, _resolutions.size() - 1);
-}
-
-void DisplaySettings::cycleResolution() noexcept {
-	for (std::size_t step = 1; step <= _resolutions.size(); ++step) {
-		const std::size_t next =
-			(_resolutionIndex + step) % _resolutions.size();
-		if (!fitsMonitor(_resolutions[next])) continue;
-		_resolutionIndex = next;
-		return;
-	}
 }
 
 bool DisplaySettings::isFullscreen() const noexcept {

@@ -7,6 +7,7 @@
 #include <cstddef>
 #include <string>
 #include <string_view>
+#include <vector>
 
 class DisplaySettings : public Object {
   public:
@@ -44,10 +45,11 @@ class DisplaySettings : public Object {
 	DisplaySettings &operator=(const DisplaySettings &other) = default;
 	~DisplaySettings() noexcept override = default;
 
+	static std::vector<std::string> availableResolutionNames();
+
 	Resolution	getResolution() const noexcept;
-	std::string getResolutionLabel() const;
+	std::size_t getResolutionIndex() const noexcept;
 	void		setResolution(std::size_t index) noexcept;
-	void		cycleResolution() noexcept;
 	bool		isFullscreen() const noexcept;
 	void		setFullscreen(bool fullscreen) noexcept;
 	float		getFpsLimit() const noexcept;
