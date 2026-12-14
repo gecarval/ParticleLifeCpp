@@ -255,14 +255,18 @@ GpuSimulation::draw(const SimulationSettings &settings) const {
 						 MatrixToFloatV(mvp).v);
 	gl::Uniform1f(uniform(_drawProgram, "uRadius"), settings.getRadius());
 	gl::Uniform1f(uniform(_drawProgram, "uViewportWidth"),
-				  static_cast<float>(GetRenderWidth()));
+				  static_cast<float>(rlGetFramebufferWidth()));
 	gl::Uniform4fv(uniform(_drawProgram, "uPalette"),
 				   SimulationSettings::_maxTypes, palette.data());
 	gl::BindBufferBase(GL_SHADER_STORAGE_BUFFER, StateA, _buffers[StateA]);
 	gl::BindBufferBase(GL_SHADER_STORAGE_BUFFER, TypeA, _buffers[TypeA]);
+	// raylib culls back faces and its 2D projection flips Y, which would turn
+	// the quads around; discs are symmetric, so draw both windings.
+	rlDisableBackfaceCulling();
 	gl::BindVertexArray(_vertexArray);
-	gl::DrawArraysInstanced(GL_TRIANGLES, 0, 6, toGLuint(_count));
+	gl::DrawArraysInstanced(GL_TRIANGLES, 0, 6, static_cast<GLsizei>(_count));
 	gl::BindVertexArray(0);
+	rlEnableBackfaceCulling();
 	gl::UseProgram(0);
 	return *this;
 }
