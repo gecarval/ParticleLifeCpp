@@ -6,6 +6,8 @@
 
 Pick how each colour feels about every other colour and watch cells, worms and swarms build themselves.
 
+> 🧪 **You are on `perf/soa-forces`**, the experimental branch: SIMD forces on the CPU and a full GPU path with compute shaders. [`main`](https://github.com/gecarval/ParticleLifeCpp) has the stable CPU-only version.
+
 <img src="docs/hero.svg" alt="Coloured particles clumping into small clusters and chains" width="100%" />
 
 <sub>Illustration made with a small Python version of the same rules (<code>docs/make_diagrams.py</code>), not a screenshot of the app.</sub>
@@ -13,7 +15,8 @@ Pick how each colour feels about every other colour and watch cells, worms and s
 <p>
 <img alt="C++20" src="https://img.shields.io/badge/C%2B%2B-20-00599C?logo=cplusplus&logoColor=white" />
 <img alt="raylib" src="https://img.shields.io/badge/raylib-5.5-black?logo=raylib" />
-<img alt="OpenMP" src="https://img.shields.io/badge/OpenMP-parallel-4b8bbe" />
+<img alt="OpenMP" src="https://img.shields.io/badge/OpenMP-SIMD-4b8bbe" />
+<img alt="OpenGL" src="https://img.shields.io/badge/OpenGL-compute%20shaders-5586a4?logo=opengl&logoColor=white" />
 <img alt="nlohmann/json" src="https://img.shields.io/badge/nlohmann%2Fjson-settings-orange" />
 <img alt="License" src="https://img.shields.io/github/license/gecarval/ParticleLifeCpp?color=green" />
 </p>
@@ -23,7 +26,7 @@ Pick how each colour feels about every other colour and watch cells, worms and s
 <img alt="Last commit" src="https://img.shields.io/github/last-commit/gecarval/ParticleLifeCpp?color=green" />
 </p>
 
-[Quick start](#-quick-start) · [The rules](#-the-rules) · [Patterns](#-attraction-patterns) · [Settings](#-settings) · [Controls](#-controls) · [Experiments](#-experiments-to-try) · [Under the hood](#-under-the-hood) · [Performance](#-performance)
+[Quick start](#-quick-start) · [The rules](#-the-rules) · [Patterns](#-attraction-patterns) · [Settings](#-settings) · [Controls](#-controls) · [Experiments](#-experiments-to-try) · [Under the hood](#-under-the-hood) · [GPU](#-the-gpu-path) · [Performance](#-performance)
 
 </div>
 
@@ -45,6 +48,7 @@ make -j"$(nproc)"     # raylib, raylib-cpp and nlohmann/json are bundled
 ```
 
 > **Requirements:** `g++` with C++20 and OpenMP, `make`, and a Linux desktop with OpenGL 3.3 (X11, or Wayland through XWayland).
+> The GPU path also needs OpenGL 4.3, or 3.3 with the `ARB_compute_shader` and `ARB_shader_storage_buffer_object` extensions (any recent NVIDIA, AMD or Intel driver). Without them the app falls back to the CPU on its own.
 > Other targets: `make re`, `make clean`, `make debug` (runs under Valgrind), `make help`.
 
 ## 🧲 The rules
@@ -114,8 +118,9 @@ Press `Tab` to open the panel. Every change applies live.
 | | Colours: Default / By ecosystem | Default | |
 | **Display** | Resolution | 1280 × 720 | 720p to 4K |
 | | Fullscreen · FPS limit | off · 60 | up to 1 000 |
+| | Compute: GPU / CPU | GPU | |
 
-**Save settings** writes `settings.json` (world, particles, forces, table, pattern, ecosystem patterns and links, colours and the colour mode) and `display.json` (resolution, fullscreen, FPS, debug view, panel scale) next to the binary. **Load settings** reads them back and respawns only if the particle count changed.
+**Save settings** writes `settings.json` (world, particles, forces, table, pattern, ecosystem patterns and links, colours and the colour mode) and `display.json` (resolution, fullscreen, FPS, debug view, panel scale, compute) next to the binary. **Load settings** reads them back and respawns only if the particle count changed.
 
 ## 🎮 Controls
 
@@ -137,7 +142,7 @@ Press `Tab` to open the panel. Every change applies live.
 | `Tab` | Show / hide the settings panel |
 | Drag the panel title | Move the panel |
 | Drag the panel's corner grip | Scale the panel, 0.75× to 3× (handy on 4K); it lights up under the mouse |
-| `F3` | Debug view: ranges and force lines |
+| `F3` | Debug view: ranges and force lines (runs on the CPU) |
 | `RMB` click | Quick menu (generate, respawn, save…) |
 | Wheel on a table cell | Raise / lower that value |
 | `RMB` on a table cell | Set it to 0 |
@@ -165,6 +170,8 @@ Comparing every particle with every other one is a trillion checks per frame at 
 
 Because a cell's row neighbours are stored next to each other, each of the 5 rows is read as **one run of memory** instead of 5 separate cells (unless it wraps around the world edge). Forces run on every core with OpenMP in chunks of 64 particles, handed out dynamically so dense clusters do not stall one thread.
 
+**SoA + SIMD.** Before the force loop, each particle's neighbour runs are copied into flat arrays of x, y and type (structure of arrays). The inner loop then has no branches on memory layout and compiles to vector instructions with `#pragma omp simd reduction`, several neighbours per instruction (8 floats wide with AVX2).
+
 ```
 ParticleLifeCpp/
 ├── src/main.cpp              window, main loop
@@ -172,6 +179,9 @@ ParticleLifeCpp/
 │   ├── core/                 Object, the shared base class
 │   ├── game/                 simulation and managers
 │   │   ├── World             particles, force step, integration, drawing
+│   │   ├── GpuSimulation     compute passes, buffers, instanced draw
+│   │   ├── GpuShaders        the GLSL sources
+│   │   ├── GLFunctions       loads the GL 4.3 functions raylib does not
 │   │   ├── SpatialGrid       counting-sort uniform grid
 │   │   ├── Particle          the force law
 │   │   ├── SimulationSettings  forces, table, colours, limits, JSON
@@ -189,20 +199,30 @@ ParticleLifeCpp/
 └── docs/                     README diagrams (python3 docs/make_diagrams.py docs)
 ```
 
+## 🎮 The GPU path
+
+<img src="docs/gpu.svg" alt="GPU frame: clear, count, scan, scatter, step and draw passes over storage buffers" width="100%" />
+
+With **Compute: GPU** on, the whole frame runs in compute shaders and the particles stay in video memory. The grid is the same counting sort as on the CPU: `count` files each particle into its cell with `atomicAdd`, `scan` turns the counts into start indices, and `scatter` writes a sorted copy. `step` then applies the same 1/d² rule over the same 5 × 5 cells, one thread per particle, and writes the new positions.
+
+Drawing reads those positions straight from the storage buffer: one `glDrawArraysInstanced` call draws every particle as a small quad, and the fragment shader cuts an anti-aliased disc out of it. Discs never shrink below about one pixel, so zoomed-out worlds stay visible.
+
+raylib only creates an OpenGL 3.3 context, so the compute functions are loaded at runtime through GLFW and the shaders use the ARB extensions when the context is not 4.3. If anything is missing, `GpuSimulation::create` returns nothing and the app quietly runs on the CPU. Particles are copied back to the CPU only when needed, such as for the debug view or a respawn.
+
 ## 📈 Performance
 
-Median time of one `World::update()` with the default forces in the default 4 000 × 3 000 world, on a 4-core Intel i5-4440:
+<img src="docs/bench.svg" alt="Bar chart, log scale: time per step for CPU grid, CPU SoA with SIMD, and GPU at 2k, 20k, 100k and 200k particles" width="100%" />
 
-| Particles | Step time | Steps per second |
-|---:|---:|---:|
-| 2 000 | 0.33 ms | ~3 000 |
-| 20 000 | 16.6 ms | ~60 |
-| 100 000 | 399 ms | ~2.5 |
-| 200 000 | 1 611 ms | ~0.6 |
+Median time of one simulation step with the default forces in the default 4 000 × 3 000 world. CPU: 4-core Intel i5-4440. GPU: NVIDIA RTX 3050.
 
-Cost grows with how many neighbours each particle has, so the same count in a bigger world is much cheaper: 1 000 000 particles in a 40 000 × 30 000 world step in about 0.9 s. The FPS limit defaults to 60 so the simulation keeps a steady pace on small worlds.
+| Particles | CPU grid (`main`) | CPU SoA + SIMD | GPU compute |
+|---:|---:|---:|---:|
+| 2 000 | 0.33 ms | 0.31 ms | 0.07 ms |
+| 20 000 | 16.6 ms | 6.6 ms | 0.31 ms |
+| 100 000 | 399 ms | 91.5 ms | 3.7 ms |
+| 200 000 | 1 611 ms | 332 ms | 14.1 ms |
 
-> 🚧 The [`perf/soa-forces`](https://github.com/gecarval/ParticleLifeCpp/tree/perf/soa-forces) branch goes further: SIMD forces over flat arrays (2.5× to 5× faster on the CPU) and a full GPU path with compute shaders that runs 200 000 particles in about 14 ms per step.
+On the GPU, 200 000 particles step at about 70 times per second, more than 100 times faster than the CPU grid on `main`. Cost grows with how many neighbours each particle has, so the same count in a bigger world is much cheaper. In a 40 000 × 30 000 world, 1 000 000 particles step in about 0.9 s on the CPU grid and 0.22 s with SoA + SIMD.
 
 ## 📚 Further reading
 
