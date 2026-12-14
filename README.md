@@ -15,6 +15,7 @@ Pick how each colour feels about every other colour and watch cells, worms and s
 <img alt="raylib" src="https://img.shields.io/badge/raylib-5.5-black?logo=raylib" />
 <img alt="OpenMP" src="https://img.shields.io/badge/OpenMP-parallel-4b8bbe" />
 <img alt="nlohmann/json" src="https://img.shields.io/badge/nlohmann%2Fjson-settings-orange" />
+<img alt="License" src="https://img.shields.io/github/license/gecarval/ParticleLifeCpp?color=green" />
 </p>
 <p>
 <img alt="Code size" src="https://img.shields.io/github/languages/code-size/gecarval/ParticleLifeCpp?color=lightblue" />
@@ -175,6 +176,6 @@ Cost grows with how many neighbours each particle has, so the same count in a bi
 
 <div align="center">
 
-Made by [Gerson Carvalho](https://github.com/gecarval) at 42
+Released under the [MIT License](./LICENSE) · Made by [Gerson Carvalho](https://github.com/gecarval)
 
 </div>
