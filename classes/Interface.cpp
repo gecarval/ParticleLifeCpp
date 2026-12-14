@@ -50,7 +50,8 @@ Interface &Interface::buildParticlesPage(FlexBox &page) {
 		.setting("Particle size", 1, 50, 0.5f, &SimulationSettings::getRadius,
 				 &SimulationSettings::setRadius)
 		.slider(
-			"Particle count", 100, 20000, 100,
+			"Particle count", SimulationSettings::_minParticles,
+			SimulationSettings::_maxParticles, 100,
 			[this] { return static_cast<float>(_settings.getParticleCount()); },
 			[this](float value) {
 				_settings.setParticleCount(static_cast<std::size_t>(value));
@@ -83,7 +84,8 @@ Interface &Interface::buildForcesPage(FlexBox &page) {
 Interface &Interface::buildWorldPage(FlexBox &page) {
 	PanelBuilder(page, _settings)
 		.slider(
-			"World width", 500, 10000, 100,
+			"World width", SimulationSettings::_minWorldLength,
+			SimulationSettings::_maxWorldLength, 100,
 			[this] { return _settings.getWorldSize().x; },
 			[this](float value) {
 				_settings.setWorldSize(
@@ -91,7 +93,8 @@ Interface &Interface::buildWorldPage(FlexBox &page) {
 				_world.setSize(_settings.getWorldSize());
 			})
 		.slider(
-			"World height", 500, 10000, 100,
+			"World height", SimulationSettings::_minWorldLength,
+			SimulationSettings::_maxWorldLength, 100,
 			[this] { return _settings.getWorldSize().y; },
 			[this](float value) {
 				_settings.setWorldSize(

@@ -18,9 +18,9 @@ class SimulationSettings : public Object {
 	static constexpr std::size_t _minTypes = 1;
 	static constexpr std::size_t _maxTypes = 32;
 	static constexpr float		 _minWorldLength = 500.0f;
-	static constexpr float		 _maxWorldLength = 10000.0f;
+	static constexpr float		 _maxWorldLength = 100000.0f;
 	static constexpr std::size_t _minParticles = 100;
-	static constexpr std::size_t _maxParticles = 20000;
+	static constexpr std::size_t _maxParticles = 200000;
 
 	using Palette = std::array<raylib::Color, _maxTypes>;
 	using AttractionTable = std::array<std::array<float, _maxTypes>, _maxTypes>;
