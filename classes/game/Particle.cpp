@@ -1,5 +1,6 @@
 #include "Particle.hpp"
 
+#include <algorithm>
 #include <cmath>
 #include <type_traits>
 
@@ -63,6 +64,50 @@ Particle &Particle::attractMutually(Particle	 &other,
 	other._acc -=
 		direction * (other.getAttractionForce(*this, distSqr, forces) * scale);
 	return *this;
+}
+
+Particle &Particle::accelerate(raylib::Vector2 acceleration) noexcept {
+	_acc += acceleration;
+	return *this;
+}
+
+// Same physics as attract(), written branch-free over flat arrays so the
+// compiler can process several neighbours per instruction. The particle
+// itself sits at distance 0 and is dropped by the _minDistSqr test.
+raylib::Vector2 Particle::sumAcceleration(const float *xs, const float *ys,
+										  const std::uint8_t *types,
+										  std::size_t		  count,
+										  raylib::Vector2	  origin,
+										  std::uint8_t		  type,
+										  const Forces		 &forces) noexcept {
+	const float *attraction = forces.attraction[type].data();
+	const float	 attractionDistSqr = forces.attractionDistSqr;
+	const float	 repulsionDistSqr = forces.repulsionDistSqr;
+	const float	 repulsion = -forces.repulsionStrength;
+	const float	 coreDistSqr = forces.coreDistSqr;
+	const float	 strength = forces.strength;
+	float		 ax = 0.0f;
+	float		 ay = 0.0f;
+
+#pragma omp simd reduction(+ : ax, ay)
+	for (std::size_t j = 0; j < count; ++j) {
+		const float dx = xs[j] - origin.x;
+		const float dy = ys[j] - origin.y;
+		const float distSqr = dx * dx + dy * dy;
+		const bool	inRange =
+			distSqr > _minDistSqr && distSqr <= attractionDistSqr;
+		// Load unconditionally: a load inside the ternary would be a branch
+		// and stop the loop from vectorising.
+		const float pairAttraction = attraction[types[j]];
+		const float force =
+			distSqr < repulsionDistSqr ? repulsion : pairAttraction;
+		const float inverse = 1.0f / std::sqrt(std::max(distSqr, coreDistSqr));
+		const float scale =
+			inRange ? force * strength * inverse * inverse * inverse : 0.0f;
+		ax += dx * scale;
+		ay += dy * scale;
+	}
+	return raylib::Vector2(ax, ay);
 }
 
 Particle &Particle::applyFriction(const float strength) noexcept {

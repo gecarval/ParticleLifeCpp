@@ -137,6 +137,7 @@ World &World::update() {
 		_settings.getAttractionDistance() / static_cast<float>(_cellsPerRange);
 	_grid.rebuild(_particles, _size, cellSize);
 	_gridIsValid = true;
+	cacheNeighborData();
 	computeForces();
 	integrate();
 	return *this;
@@ -158,6 +159,22 @@ raylib::Vector2 World::wrappedDelta(raylib::Vector2 from,
 	return delta;
 }
 
+World &World::cacheNeighborData() {
+	const std::size_t count = _particles.size();
+	_neighborX.resize(count);
+	_neighborY.resize(count);
+	_neighborType.resize(count);
+
+#pragma omp parallel for schedule(static)
+	for (std::size_t i = 0; i < count; ++i) {
+		const raylib::Vector2 position = _particles[i].getPosition();
+		_neighborX[i] = position.x;
+		_neighborY[i] = position.y;
+		_neighborType[i] = _particles[i].getType();
+	}
+	return *this;
+}
+
 bool World::isSmallGrid() const noexcept {
 	return _grid.getCols() < _searchSpan || _grid.getRows() < _searchSpan;
 }
@@ -165,6 +182,10 @@ bool World::isSmallGrid() const noexcept {
 World &World::computeForces() noexcept {
 	const std::size_t		count = _particles.size();
 	const Particle::Forces &forces = _settings.getForces();
+	const bool				smallGrid = isSmallGrid();
+	const float			   *xs = _neighborX.data();
+	const float			   *ys = _neighborY.data();
+	const std::uint8_t	   *types = _neighborType.data();
 
 	// Particles are sorted by cell and cluster, so equal-sized static chunks
 	// carry very unequal neighbour counts. Dynamic chunks keep every thread
@@ -172,11 +193,23 @@ World &World::computeForces() noexcept {
 #pragma omp parallel for schedule(dynamic, _forceChunkSize)
 	for (std::size_t i = 0; i < count; ++i) {
 		Particle &particle = _particles[i];
-		forEachNeighbor(i, [&particle, &forces](const Particle &other,
-												raylib::Vector2 direction,
-												float			distSqr) {
-			particle.attract(other, direction, distSqr, forces);
+		if (smallGrid) {
+			forEachNeighbor(i, [&particle, &forces](const Particle &other,
+													raylib::Vector2 direction,
+													float			distSqr) {
+				particle.attract(other, direction, distSqr, forces);
+			});
+			continue;
+		}
+		const std::uint8_t type = particle.getType();
+		raylib::Vector2	   acceleration = raylib::Vector2::Zero();
+		forEachNeighborRun(i, [&](std::size_t begin, std::size_t end,
+								  raylib::Vector2 origin) {
+			acceleration +=
+				Particle::sumAcceleration(xs + begin, ys + begin, types + begin,
+										  end - begin, origin, type, forces);
 		});
+		particle.accelerate(acceleration);
 	}
 	return *this;
 }

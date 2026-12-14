@@ -9,6 +9,7 @@
 #include "Vector2.hpp"
 
 #include <cstddef>
+#include <cstdint>
 #include <random>
 #include <string_view>
 #include <vector>
@@ -17,10 +18,15 @@ class World : public Object {
   private:
 	raylib::Vector2		  _size;
 	std::vector<Particle> _particles;
-	SpatialGrid			  _grid;
-	SimulationSettings	 &_settings;
-	bool				  _gridIsValid;
-	std::mt19937		  _rng;
+	// Positions and types copied out in grid order: the force loop scans
+	// these contiguous arrays instead of whole Particle structs.
+	std::vector<float>		  _neighborX;
+	std::vector<float>		  _neighborY;
+	std::vector<std::uint8_t> _neighborType;
+	SpatialGrid				  _grid;
+	SimulationSettings		 &_settings;
+	bool					  _gridIsValid;
+	std::mt19937			  _rng;
 
 	static constexpr std::size_t _forceChunkSize = 64;
 	// Cells are 1/_cellsPerRange of the attraction range, so neighbours sit
@@ -30,6 +36,7 @@ class World : public Object {
 
 	raylib::Vector2 wrappedDelta(raylib::Vector2 from,
 								 raylib::Vector2 to) const noexcept;
+	World		   &cacheNeighborData();
 	World		   &computeForces() noexcept;
 	bool			isSmallGrid() const noexcept;
 	World		   &integrate() noexcept;

@@ -25,6 +25,12 @@ class Particle {
 											const Forces &forces) noexcept;
 
   public:
+	static raylib::Vector2
+	sumAcceleration(const float *xs, const float *ys, const std::uint8_t *types,
+					std::size_t count, raylib::Vector2 origin,
+					std::uint8_t type, const Forces &forces) noexcept;
+
+  public:
 	Particle(raylib::Vector2 pos = raylib::Vector2::Zero(),
 			 raylib::Vector2 vel = raylib::Vector2::Zero(),
 			 raylib::Vector2 acc = raylib::Vector2::Zero(),
@@ -43,6 +49,7 @@ class Particle {
 	Particle &attract(const Particle &other, raylib::Vector2 direction,
 					  float distSqr, const Forces &forces) noexcept;
 	Particle &attractMutually(Particle &other, const Forces &forces) noexcept;
+	Particle &accelerate(raylib::Vector2 acceleration) noexcept;
 	Particle &applyFriction(const float strength) noexcept;
 	Particle &update() noexcept;
 	Particle &wrap(raylib::Vector2 size) noexcept;
