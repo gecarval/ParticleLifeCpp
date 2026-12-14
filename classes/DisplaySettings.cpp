@@ -10,7 +10,7 @@
 using Json = nlohmann::json;
 
 DisplaySettings::DisplaySettings()
-	: _resolutionIndex(0), _fullscreen(false), _fpsLimit(0) {
+	: _resolutionIndex(0), _fullscreen(false), _debugView(false), _fpsLimit(0) {
 }
 
 bool DisplaySettings::fitsMonitor(Resolution resolution) noexcept {
@@ -49,6 +49,14 @@ bool DisplaySettings::isFullscreen() const noexcept {
 
 void DisplaySettings::setFullscreen(bool fullscreen) noexcept {
 	_fullscreen = fullscreen;
+}
+
+bool DisplaySettings::isDebugView() const noexcept {
+	return _debugView;
+}
+
+void DisplaySettings::setDebugView(bool debugView) noexcept {
+	_debugView = debugView;
 }
 
 float DisplaySettings::getFpsLimit() const noexcept {
@@ -92,6 +100,7 @@ bool DisplaySettings::saveToFile(const std::string &path) const {
 	json["width"] = resolution.width;
 	json["height"] = resolution.height;
 	json["fullscreen"] = _fullscreen;
+	json["debugView"] = _debugView;
 	json["fpsLimit"] = _fpsLimit;
 
 	std::ofstream file(path);
@@ -117,6 +126,7 @@ bool DisplaySettings::loadFromFile(const std::string &path) {
 			_resolutionIndex =
 				static_cast<std::size_t>(match - _resolutions.begin());
 		setFullscreen(json.value("fullscreen", _fullscreen));
+		setDebugView(json.value("debugView", _debugView));
 		setFpsLimit(static_cast<float>(json.value("fpsLimit", _fpsLimit)));
 	} catch (const Json::exception &) {
 		return false;

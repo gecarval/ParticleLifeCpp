@@ -3,6 +3,7 @@
 
 #include "Color.hpp"
 #include "Object.hpp"
+#include "Vector2.hpp"
 
 #include <array>
 #include <cstddef>
@@ -16,6 +17,10 @@ class SimulationSettings : public Object {
   public:
 	static constexpr std::size_t _minTypes = 1;
 	static constexpr std::size_t _maxTypes = 32;
+	static constexpr float		 _minWorldLength = 500.0f;
+	static constexpr float		 _maxWorldLength = 10000.0f;
+	static constexpr std::size_t _minParticles = 100;
+	static constexpr std::size_t _maxParticles = 20000;
 
 	using Palette = std::array<raylib::Color, _maxTypes>;
 	using AttractionTable = std::array<std::array<float, _maxTypes>, _maxTypes>;
@@ -37,6 +42,8 @@ class SimulationSettings : public Object {
 	float						_attractionDistance;
 	float						_repulsionDistance;
 	float						_friction;
+	raylib::Vector2				_worldSize;
+	std::size_t					_particleCount;
 	Forces						_forces;
 	std::vector<RadiusListener> _radiusListeners;
 	std::mt19937				_rng;
@@ -78,6 +85,11 @@ class SimulationSettings : public Object {
 	void  setForceStrength(float strength) noexcept;
 	float getFriction() const noexcept;
 	void  setFriction(float friction) noexcept;
+
+	raylib::Vector2 getWorldSize() const noexcept;
+	void			setWorldSize(raylib::Vector2 size) noexcept;
+	std::size_t		getParticleCount() const noexcept;
+	void			setParticleCount(std::size_t count) noexcept;
 
 	SimulationSettings &addRadiusListener(const RadiusListener &listener);
 

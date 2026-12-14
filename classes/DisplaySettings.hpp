@@ -28,6 +28,7 @@ class DisplaySettings : public Object {
   private:
 	std::size_t _resolutionIndex;
 	bool		_fullscreen;
+	bool		_debugView;
 	int			_fpsLimit;
 
 	static constexpr int _maxFpsLimit = 1000;
@@ -52,6 +53,8 @@ class DisplaySettings : public Object {
 	void		setResolution(std::size_t index) noexcept;
 	bool		isFullscreen() const noexcept;
 	void		setFullscreen(bool fullscreen) noexcept;
+	bool		isDebugView() const noexcept;
+	void		setDebugView(bool debugView) noexcept;
 	float		getFpsLimit() const noexcept;
 	void		setFpsLimit(float limit) noexcept;
 

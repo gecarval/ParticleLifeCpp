@@ -7,13 +7,9 @@
 #include "Window.hpp"
 #include "World.hpp"
 
-constexpr char	displayPath[] = "display.json";
-constexpr int	minWindowWidth = 640;
-constexpr int	minWindowHeight = 360;
-constexpr char	windowTitle[] = "Particle Life";
-constexpr float worldWidth = 4000.0f;
-constexpr float worldHeight = 3000.0f;
-constexpr int	initialParticles = 2000;
+constexpr int  minWindowWidth = 640;
+constexpr int  minWindowHeight = 360;
+constexpr char windowTitle[] = "Particle Life";
 
 void DrawWorldBorder(const World &world) {
 	const raylib::Vector2 size = world.getSize();
@@ -37,16 +33,16 @@ void Draw(raylib::Window &window, CameraController &camera, const World &world,
 
 int main(void) {
 	DisplaySettings display;
-	display.loadFromFile(displayPath);
+	display.loadFromFile(Interface::_displayPath);
 	const DisplaySettings::Resolution resolution = display.getResolution();
 	raylib::Window		window(resolution.width, resolution.height, windowTitle,
 							   FLAG_WINDOW_RESIZABLE);
 	ParticleSprites		sprites;
 	SimulationSettings &settings = SimulationSettings::instance();
-	World			 world(raylib::Vector2(worldWidth, worldHeight), settings,
-						   initialParticles);
+	settings.loadFromFile(Interface::_settingsPath);
+	World world(settings.getWorldSize(), settings, settings.getParticleCount());
 	CameraController camera;
-	Interface interface(world, camera, settings, display, initialParticles);
+	Interface		 interface(world, camera, settings, display);
 
 	SetExitKey(KEY_NULL);
 	SetWindowMinSize(minWindowWidth, minWindowHeight);

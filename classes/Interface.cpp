@@ -4,11 +4,10 @@
 #include "TabBar.hpp"
 
 Interface::Interface(World &world, CameraController &camera,
-					 SimulationSettings &settings, DisplaySettings &display,
-					 std::size_t spawnCount)
+					 SimulationSettings &settings, DisplaySettings &display)
 	: _world(world), _camera(camera), _settings(settings), _display(display),
-	  _panel("Settings (Tab)", raylib::Vector2(10, 40)), _debugView(false),
-	  _spawnCount(spawnCount), _rightPressPosition(raylib::Vector2::Zero()) {
+	  _panel("Settings (Tab)", raylib::Vector2(10, 40)),
+	  _rightPressPosition(raylib::Vector2::Zero()) {
 	buildSettingsPanel();
 	buildContextMenu();
 }
@@ -52,9 +51,9 @@ Interface &Interface::buildParticlesPage(FlexBox &page) {
 				 &SimulationSettings::setRadius)
 		.slider(
 			"Particle count", 100, 20000, 100,
-			[this] { return static_cast<float>(_spawnCount); },
+			[this] { return static_cast<float>(_settings.getParticleCount()); },
 			[this](float value) {
-				_spawnCount = static_cast<std::size_t>(value);
+				_settings.setParticleCount(static_cast<std::size_t>(value));
 			})
 		.button("Respawn particles", [this] { respawn(); });
 	return *this;
@@ -85,15 +84,19 @@ Interface &Interface::buildWorldPage(FlexBox &page) {
 	PanelBuilder(page, _settings)
 		.slider(
 			"World width", 500, 10000, 100,
-			[this] { return _world.getSize().x; },
+			[this] { return _settings.getWorldSize().x; },
 			[this](float value) {
-				_world.setSize(raylib::Vector2(value, _world.getSize().y));
+				_settings.setWorldSize(
+					raylib::Vector2(value, _settings.getWorldSize().y));
+				_world.setSize(_settings.getWorldSize());
 			})
 		.slider(
 			"World height", 500, 10000, 100,
-			[this] { return _world.getSize().y; },
+			[this] { return _settings.getWorldSize().y; },
 			[this](float value) {
-				_world.setSize(raylib::Vector2(_world.getSize().x, value));
+				_settings.setWorldSize(
+					raylib::Vector2(_settings.getWorldSize().x, value));
+				_world.setSize(_settings.getWorldSize());
 			})
 		.button("Fit camera to world",
 				[this] { _camera.fitTo(_world.getSize()); })
@@ -136,9 +139,7 @@ Interface &Interface::buildDisplayPage(FlexBox &page) {
 			[this](float value) {
 				_display.setFpsLimit(value);
 				SetTargetFPS(static_cast<int>(_display.getFpsLimit()));
-			})
-		.button("Save display", [this] { saveDisplay(); })
-		.button("Load display", [this] { loadDisplay(); });
+			});
 	return *this;
 }
 
@@ -174,7 +175,7 @@ const Interface &Interface::draw() const {
 }
 
 bool Interface::isDebugView() const noexcept {
-	return _debugView;
+	return _display.isDebugView();
 }
 
 bool Interface::isTyping() const noexcept {
@@ -193,37 +194,34 @@ bool Interface::rightClicked(raylib::Vector2 mouse) {
 	return mouse.Distance(_rightPressPosition) <= _rightClickMaxDrag;
 }
 
-Interface &Interface::saveSettings() {
-	if (_settings.saveToFile(_settingsPath))
-		TraceLog(LOG_INFO, "Settings saved to %s", _settingsPath);
+static bool logFileResult(bool ok, const char *action, const char *path) {
+	if (ok)
+		TraceLog(LOG_INFO, "%s %s: ok", action, path);
 	else
-		TraceLog(LOG_WARNING, "Could not save settings to %s", _settingsPath);
+		TraceLog(LOG_WARNING, "%s %s: failed", action, path);
+	return ok;
+}
+
+Interface &Interface::saveSettings() {
+	logFileResult(_settings.saveToFile(_settingsPath), "Save", _settingsPath);
+	logFileResult(_display.saveToFile(_displayPath), "Save", _displayPath);
 	return *this;
 }
 
 Interface &Interface::loadSettings() {
-	if (_settings.loadFromFile(_settingsPath))
-		TraceLog(LOG_INFO, "Settings loaded from %s", _settingsPath);
-	else
-		TraceLog(LOG_WARNING, "Could not load settings from %s", _settingsPath);
+	if (logFileResult(_settings.loadFromFile(_settingsPath), "Load",
+					  _settingsPath))
+		applySettings();
+	if (logFileResult(_display.loadFromFile(_displayPath), "Load",
+					  _displayPath))
+		applyDisplay();
 	return *this;
 }
 
-Interface &Interface::saveDisplay() {
-	if (_display.saveToFile(_displayPath))
-		TraceLog(LOG_INFO, "Display saved to %s", _displayPath);
-	else
-		TraceLog(LOG_WARNING, "Could not save display to %s", _displayPath);
+Interface &Interface::applySettings() {
+	_world.setSize(_settings.getWorldSize());
+	if (_world.getParticleCount() != _settings.getParticleCount()) respawn();
 	return *this;
-}
-
-Interface &Interface::loadDisplay() {
-	if (!_display.loadFromFile(_displayPath)) {
-		TraceLog(LOG_WARNING, "Could not load display from %s", _displayPath);
-		return *this;
-	}
-	TraceLog(LOG_INFO, "Display loaded from %s", _displayPath);
-	return applyDisplay();
 }
 
 Interface &Interface::applyDisplay() {
@@ -233,12 +231,12 @@ Interface &Interface::applyDisplay() {
 }
 
 Interface &Interface::respawn() {
-	_world.clear().spawn(_spawnCount);
+	_world.clear().spawn(_settings.getParticleCount());
 	return *this;
 }
 
 Interface &Interface::toggleDebugView() noexcept {
-	_debugView = !_debugView;
+	_display.setDebugView(!_display.isDebugView());
 	return *this;
 }
 

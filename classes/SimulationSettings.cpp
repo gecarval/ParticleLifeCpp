@@ -31,7 +31,8 @@ static raylib::Color colorFromJson(const Json &value, raylib::Color fallback) {
 SimulationSettings::SimulationSettings()
 	: _typeCount(4), _palette(makeDefaultPalette()), _radius(5.0f),
 	  _attractionDistance(200.0f), _repulsionDistance(20.0f), _friction(0.1f),
-	  _forces(), _rng(std::random_device{}()) {
+	  _worldSize(4000.0f, 3000.0f), _particleCount(2000), _forces(),
+	  _rng(std::random_device{}()) {
 	_forces.attractionDistSqr = _attractionDistance * _attractionDistance;
 	_forces.repulsionDistSqr = _repulsionDistance * _repulsionDistance;
 	_forces.repulsionStrength = 1.0f;
@@ -140,6 +141,23 @@ void SimulationSettings::setFriction(float friction) noexcept {
 	_friction = std::clamp(friction, 0.0f, 1.0f);
 }
 
+raylib::Vector2 SimulationSettings::getWorldSize() const noexcept {
+	return _worldSize;
+}
+
+void SimulationSettings::setWorldSize(raylib::Vector2 size) noexcept {
+	_worldSize.x = std::clamp(size.x, _minWorldLength, _maxWorldLength);
+	_worldSize.y = std::clamp(size.y, _minWorldLength, _maxWorldLength);
+}
+
+std::size_t SimulationSettings::getParticleCount() const noexcept {
+	return _particleCount;
+}
+
+void SimulationSettings::setParticleCount(std::size_t count) noexcept {
+	_particleCount = std::clamp(count, _minParticles, _maxParticles);
+}
+
 SimulationSettings &
 SimulationSettings::addRadiusListener(const RadiusListener &listener) {
 	if (listener) _radiusListeners.push_back(listener);
@@ -160,6 +178,8 @@ bool SimulationSettings::saveToFile(const std::string &path) const {
 	json["repulsionStrength"] = _forces.repulsionStrength;
 	json["forceStrength"] = _forces.strength;
 	json["friction"] = _friction;
+	json["worldSize"] = Json::array({_worldSize.x, _worldSize.y});
+	json["particleCount"] = _particleCount;
 	json["attraction"] = _forces.attraction;
 	json["palette"] = Json::array();
 	for (const raylib::Color &color : _palette)
@@ -186,6 +206,10 @@ bool SimulationSettings::loadFromFile(const std::string &path) {
 			json.value("repulsionStrength", _forces.repulsionStrength));
 		setForceStrength(json.value("forceStrength", _forces.strength));
 		setFriction(json.value("friction", _friction));
+		setParticleCount(json.value("particleCount", _particleCount));
+		if (json.contains("worldSize") && json["worldSize"].size() == 2)
+			setWorldSize(raylib::Vector2(json["worldSize"][0].get<float>(),
+										 json["worldSize"][1].get<float>()));
 		if (json.contains("attraction"))
 			_forces.attraction = json["attraction"].get<AttractionTable>();
 		if (json.contains("palette"))

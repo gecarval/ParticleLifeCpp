@@ -25,14 +25,10 @@ class Interface : public Object {
 	Focus				   _focus;
 	FlexBox				   _panel;
 	ContextMenu			   _menu;
-	bool				   _debugView;
-	std::size_t			   _spawnCount;
 	raylib::Vector2		   _rightPressPosition;
 	std::vector<FlexBox *> _pages;
 
-	static constexpr float		 _rightClickMaxDrag = 5.0f;
-	static constexpr const char *_settingsPath = "settings.json";
-	static constexpr const char *_displayPath = "display.json";
+	static constexpr float _rightClickMaxDrag = 5.0f;
 
 	Interface &buildSettingsPanel();
 	FlexBox	  &addPage();
@@ -49,16 +45,14 @@ class Interface : public Object {
 	Interface &respawn();
 	Interface &saveSettings();
 	Interface &loadSettings();
-	Interface &saveDisplay();
-	Interface &loadDisplay();
 	Interface &applyDisplay();
+	Interface &applySettings();
 	Interface &toggleDebugView() noexcept;
 	Interface &toggleSettings() noexcept;
 
   public:
 	Interface(World &world, CameraController &camera,
-			  SimulationSettings &settings, DisplaySettings &display,
-			  std::size_t spawnCount = 2000);
+			  SimulationSettings &settings, DisplaySettings &display);
 	Interface(Interface &&other) = delete;
 	Interface(const Interface &other) = delete;
 	Interface &operator=(Interface &&other) = delete;
@@ -69,6 +63,9 @@ class Interface : public Object {
 	const Interface &draw() const;
 	bool			 isDebugView() const noexcept;
 	bool			 isTyping() const noexcept;
+
+	static constexpr const char *_settingsPath = "settings.json";
+	static constexpr const char *_displayPath = "display.json";
 
 	std::string_view className() const noexcept override;
 };
