@@ -8,13 +8,15 @@ static raylib::Vector2 screenSize() {
 						   static_cast<float>(GetScreenHeight()));
 }
 
-CameraController::CameraController() : _camera() {
+CameraController::CameraController()
+	: _camera(), _screenSize(raylib::Vector2::Zero()) {
 	_camera.SetZoom(1.0f);
 }
 
 CameraController &CameraController::update(bool mouseOverUI,
 										   bool keyboardOverUI) {
 	const float dt = GetFrameTime();
+	followScreenSize();
 	if (!mouseOverUI) {
 		panWithMouse();
 		zoomWithMouse();
@@ -32,6 +34,19 @@ CameraController &CameraController::fitTo(raylib::Vector2 worldSize) {
 	_camera.SetOffset(screen * 0.5f);
 	_camera.SetTarget(worldSize * 0.5f);
 	_camera.SetZoom(std::clamp(zoom * 0.95f, _minZoom, _maxZoom));
+	_screenSize = screen;
+	return *this;
+}
+
+CameraController &CameraController::followScreenSize() {
+	const raylib::Vector2 screen = screenSize();
+	if (screen == _screenSize) return *this;
+	const raylib::Vector2 center = screen * 0.5f;
+	const raylib::Vector2 worldCenter =
+		_camera.GetScreenToWorld(_screenSize * 0.5f);
+	_camera.SetOffset(center);
+	_camera.SetTarget(worldCenter);
+	_screenSize = screen;
 	return *this;
 }
 

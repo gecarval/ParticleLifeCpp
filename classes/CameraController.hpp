@@ -10,6 +10,7 @@
 class CameraController : public Object {
   private:
 	raylib::Camera2D _camera;
+	raylib::Vector2	 _screenSize;
 
 	static constexpr float _minZoom = 0.1f;
 	static constexpr float _maxZoom = 10.0f;
@@ -17,6 +18,7 @@ class CameraController : public Object {
 	static constexpr float _keyZoomSpeed = 1.5f;
 	static constexpr float _keyPanSpeed = 600.0f;
 
+	CameraController &followScreenSize();
 	CameraController &zoomAt(raylib::Vector2 screenPoint, float factor);
 	CameraController &panWithMouse();
 	CameraController &panWithKeyboard(float dt);
