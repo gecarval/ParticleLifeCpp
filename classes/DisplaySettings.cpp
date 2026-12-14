@@ -10,7 +10,8 @@
 using Json = nlohmann::json;
 
 DisplaySettings::DisplaySettings()
-	: _resolutionIndex(0), _fullscreen(false), _debugView(false), _fpsLimit(0) {
+	: _resolutionIndex(0), _fullscreen(false), _debugView(false),
+	  _fpsLimit(_defaultFpsLimit) {
 }
 
 bool DisplaySettings::fitsMonitor(Resolution resolution) noexcept {

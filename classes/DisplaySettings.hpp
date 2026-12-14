@@ -31,6 +31,7 @@ class DisplaySettings : public Object {
 	bool		_debugView;
 	int			_fpsLimit;
 
+	static constexpr int _defaultFpsLimit = 60;
 	static constexpr int _maxFpsLimit = 1000;
 
 	static bool fitsMonitor(Resolution resolution) noexcept;
