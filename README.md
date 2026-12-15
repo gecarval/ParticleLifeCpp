@@ -85,7 +85,7 @@ A fully random table is a lottery. The **Pattern** dropdown on the Table tab bui
 | **Stripes** | every other type on the ring attracts, the ones between repel | two mixed teams that avoid each other |
 | **Ecosystems** | the types split into 4 blocks on the diagonal (8 × 8 at 32 types), each with its own random shape and a small pull inside it; blocks push each other away a little | separate worlds that share the space but keep apart |
 
-Ecosystems shines with many types: set **Particle types** to 32 and the table becomes four 8 × 8 worlds side by side.
+Ecosystems shines with many types: set **Particle types** to 32 and the table becomes four 8 × 8 worlds side by side. Switch **Colours** to *By ecosystem* to give each block its own hue family (reds, yellow-greens, cyans, purples), like the gallery above.
 
 ## 🧰 Settings
 
@@ -108,10 +108,11 @@ Press `Tab` to open the panel. Every change applies live.
 | **Table** | Attraction table, one cell per colour pair | random | −1 – +1 |
 | | Pattern | Random | 10 patterns |
 | | *Generate again* with the same pattern | | |
+| | Colours: Default / By ecosystem | Default | |
 | **Display** | Resolution | 1280 × 720 | 720p to 4K |
 | | Fullscreen · FPS limit | off · 60 | up to 1 000 |
 
-**Save settings** writes `settings.json` (world, particles, forces, table, pattern, colours) and `display.json` (resolution, fullscreen, FPS, debug view, panel scale) next to the binary. **Load settings** reads them back and respawns only if the particle count changed.
+**Save settings** writes `settings.json` (world, particles, forces, table, pattern, colours and the colour mode) and `display.json` (resolution, fullscreen, FPS, debug view, panel scale) next to the binary. **Load settings** reads them back and respawns only if the particle count changed.
 
 ## 🎮 Controls
 
@@ -132,12 +133,13 @@ Press `Tab` to open the panel. Every change applies live.
 |---|---|
 | `Tab` | Show / hide the settings panel |
 | Drag the panel title | Move the panel |
-| Drag the panel's corner grip | Scale the panel, 0.75× to 3× (handy on 4K) |
+| Drag the panel's corner grip | Scale the panel, 0.75× to 3× (handy on 4K); it lights up under the mouse |
 | `F3` | Debug view: ranges and force lines |
 | `RMB` click | Quick menu (generate, respawn, save…) |
 | Wheel on a table cell | Raise / lower that value |
 | `RMB` on a table cell | Set it to 0 |
 | Click a slider value | Type an exact number, `Enter` to apply |
+| Wheel on an open dropdown | Scroll a list that does not fit on screen |
 
 </td></tr>
 </table>
