@@ -34,13 +34,13 @@ The archive is built with this repo's flags (`-O3 -march=native -flto`), so link
 - **Every frame, call `update(mouse, focus)`** on your top-level widgets. It returns `true` when the UI used the mouse, so your game can skip its own mouse handling (camera drag, clicks in the world, ...).
 - **Then draw:** `draw()` first, `drawOverlay()` after it. Overlays are things that must sit on top of everything, like an open dropdown list.
 - **Widgets read and write through callbacks.** A slider gets a getter and a setter instead of owning a value, so it always shows the live value even if something else changes it.
-- **`FlexBox` does the layout.** It stacks its children in a column or a row, sizes itself to fit, and can be dragged by its title. With an empty title it is just an invisible group, handy for tab pages.
+- **`FlexBox` does the layout.** It stacks its children in a column or a row, sizes itself to fit, and can be dragged by its title. A titled box also has a grip in its bottom-right corner: drag it to scale the whole box and its children (0.75× to 3×), or call `setScale`. With an empty title it is just an invisible group, handy for tab pages.
 
 ## Widgets
 
 | Widget | Constructor | Notes |
 |---|---|---|
-| `FlexBox` | `FlexBox(title, position, direction = Column, padding = 10, gap = 8)` | `add<Widget>(args...)` creates a child and returns a reference to it |
+| `FlexBox` | `FlexBox(title, position, direction = Column, padding = 10, gap = 8)` | `add<Widget>(args...)` creates a child and returns a reference to it; `setScale(scale)` / `getScale()` |
 | `Button` | `Button(label, onClick, size = {240, 28})` | fires on release while still hovered |
 | `Slider` | `Slider(label, min, max, step, getValue, setValue, size = {240, 36})` | click the number to type an exact value; Enter applies, Esc cancels |
 | `Dropdown` | `Dropdown(label, options, getSelected, onSelect, size = {240, 44})` | options are strings; the index is passed back |

@@ -20,13 +20,23 @@ class FlexBox : public UI {
 	float							 _gap;
 	std::vector<std::unique_ptr<UI>> _children;
 	raylib::Vector2					 _dragOffset;
+	float							 _scale;
+	bool							 _resizing;
 
 	static constexpr float _titleHeight = 24.0f;
+	static constexpr float _gripSize = 12.0f;
+	static constexpr float _minScale = 0.75f;
+	static constexpr float _maxScale = 3.0f;
 
 	bool			  hasTitle() const noexcept;
 	float			  titleHeight() const noexcept;
 	raylib::Rectangle titleBar() const noexcept;
+	raylib::Rectangle resizeGrip() const noexcept;
+	raylib::Vector2	  toLocal(raylib::Vector2 screen) const noexcept;
+	void			  beginScale() const;
+	void			  endScale() const;
 	void			  drawFrame() const;
+	void			  drawGrip() const;
 	bool			  startedDragging(raylib::Vector2 mouse, Focus &focus);
 	bool			  dragTo(raylib::Vector2 mouse, Focus &focus);
 
@@ -48,6 +58,8 @@ class FlexBox : public UI {
 	void	 draw() const override;
 	void	 drawOverlay() const override;
 	FlexBox &setPosition(raylib::Vector2 position) override;
+	FlexBox &setScale(float scale) noexcept;
+	float	 getScale() const noexcept;
 
 	std::string_view className() const noexcept override;
 };
