@@ -23,7 +23,7 @@ Pick how each colour feels about every other colour and watch cells, worms and s
 <img alt="Last commit" src="https://img.shields.io/github/last-commit/gecarval/ParticleLifeCpp?color=green" />
 </p>
 
-[Quick start](#-quick-start) · [The rules](#-the-rules) · [Settings](#-settings) · [Controls](#-controls) · [Experiments](#-experiments-to-try) · [Under the hood](#-under-the-hood) · [Performance](#-performance)
+[Quick start](#-quick-start) · [The rules](#-the-rules) · [Patterns](#-attraction-patterns) · [Settings](#-settings) · [Controls](#-controls) · [Experiments](#-experiments-to-try) · [Under the hood](#-under-the-hood) · [Performance](#-performance)
 
 </div>
 
@@ -33,7 +33,7 @@ Pick how each colour feels about every other colour and watch cells, worms and s
 
 Particle Life has no genome, no goals and no planner. Every particle follows one rule: *push or pull the particles near me, by an amount that depends only on our two colours*. Because the table of amounts is not symmetric (red can love green while green hates red), energy keeps flowing and the world never settles. Membranes, cells that split, hunters and prey all appear on their own.
 
-This version is written for **scale and for playing**: up to **200 000 particles** in a world up to **100 000 × 100 000**, every setting live in an in-game panel, and everything you pick saved to JSON.
+This version is written for **scale and for playing**: up to **1 000 000 particles** in a world up to **100 000 × 100 000**, every setting live in an in-game panel, and everything you pick saved to JSON.
 
 ## 🚀 Quick start
 
@@ -64,6 +64,29 @@ Both pull and push get **stronger the closer the particles are**: the accelerati
 
 <img src="docs/table.svg" alt="A 4 by 4 attraction table and how an asymmetric pair chases itself" width="100%" />
 
+## 🎨 Attraction patterns
+
+A fully random table is a lottery. The **Pattern** dropdown on the Table tab builds the table from a shape instead: the types sit on a ring, and each value depends on how far apart two types are on it. Every pattern adds a little noise and shuffles which colour sits where, so **Generate again** gives a new world with the same character.
+
+<img src="docs/patterns.svg" alt="Nine small simulations, one per pattern, and a wide one for Ecosystems with four colour families in separate groups" width="100%" />
+
+<sub>Snapshots from the Python version of the rules in <code>docs/make_diagrams.py</code>: 6 types per panel, 16 for Ecosystems.</sub>
+
+| Pattern | How the table is built | What to expect |
+|---|---|---|
+| **Random** | every value from −1 to +1 | anything; the classic lottery |
+| **Symmetric** | random, but `[a][b]` = `[b][a]` | no energy flows, so it settles into still crystals |
+| **Clusters** | each type loves itself, mildly dislikes the rest | one-colour cells that bump into each other |
+| **Snakes** | loves itself, a little pull to the next type on the ring | chains that link colour to colour |
+| **Chase** | pulls toward the next type, flees the previous one | rock-paper-scissors hunts that never stop |
+| **Waves** | `cos` of the ring distance: like near colours, dislike far ones | colour-banded strings and rings |
+| **Spirals** | the same wave, shifted by a random phase | one-sided rules, so groups keep turning and drifting |
+| **Gradient** | falls linearly from +1 (same type) to −1 (opposite side of the ring) | chains and cells where colours line up in ring order |
+| **Stripes** | every other type on the ring attracts, the ones between repel | two mixed teams that avoid each other |
+| **Ecosystems** | the types split into 4 blocks on the diagonal (8 × 8 at 32 types), each with its own random shape and a small pull inside it; blocks push each other away a little | separate worlds that share the space but keep apart |
+
+Ecosystems shines with many types: set **Particle types** to 32 and the table becomes four 8 × 8 worlds side by side.
+
 ## 🧰 Settings
 
 Press `Tab` to open the panel. Every change applies live.
@@ -72,7 +95,7 @@ Press `Tab` to open the panel. Every change applies live.
 |---|---|---:|---:|
 | **Particles** | Particle types | 4 | 1 – 32 |
 | | Particle size | 5 | 1 – 50 |
-| | Particle count | 2 000 | 100 – 200 000 |
+| | Particle count | 2 000 | 100 – 1 000 000 |
 | | *Respawn particles* | | |
 | **Forces** | Force strength | 50 | 0 – 500 |
 | | Attraction range | 200 | 0 – 500 |
@@ -83,11 +106,12 @@ Press `Tab` to open the panel. Every change applies live.
 | **World** | World width × height | 4 000 × 3 000 | 500 – 100 000 |
 | | *Fit camera to world* · *Toggle debug view* · *Save / Load settings* | | |
 | **Table** | Attraction table, one cell per colour pair | random | −1 – +1 |
-| | *Randomize attraction* | | |
+| | Pattern | Random | 10 patterns |
+| | *Generate again* with the same pattern | | |
 | **Display** | Resolution | 1280 × 720 | 720p to 4K |
 | | Fullscreen · FPS limit | off · 60 | up to 1 000 |
 
-**Save settings** writes `settings.json` (world, particles, forces, table, colours) and `display.json` (resolution, fullscreen, FPS, debug view) next to the binary. **Load settings** reads them back and respawns only if the particle count changed.
+**Save settings** writes `settings.json` (world, particles, forces, table, pattern, colours) and `display.json` (resolution, fullscreen, FPS, debug view, panel scale) next to the binary. **Load settings** reads them back and respawns only if the particle count changed.
 
 ## 🎮 Controls
 
@@ -107,8 +131,10 @@ Press `Tab` to open the panel. Every change applies live.
 | Input | Action |
 |---|---|
 | `Tab` | Show / hide the settings panel |
+| Drag the panel title | Move the panel |
+| Drag the panel's corner grip | Scale the panel, 0.75× to 3× (handy on 4K) |
 | `F3` | Debug view: ranges and force lines |
-| `RMB` click | Quick menu (randomize, respawn, save…) |
+| `RMB` click | Quick menu (generate, respawn, save…) |
 | Wheel on a table cell | Raise / lower that value |
 | `RMB` on a table cell | Set it to 0 |
 | Click a slider value | Type an exact number, `Enter` to apply |
@@ -118,10 +144,11 @@ Press `Tab` to open the panel. Every change applies live.
 
 ## 🧪 Experiments to try
 
-- **Symmetric world.** Make the table symmetric (cell `[a][b]` = `[b][a]`). The motion dies down into still crystals. Break one pair again and watch it come back to life.
+- **Symmetric world.** Pick the **Symmetric** pattern. The motion dies down into still crystals. Then change one cell so `[a][b]` ≠ `[b][a]` and watch it come back to life.
 - **Hunter and prey.** Two types: red → green `+1`, green → red `−1`, both to themselves `+0.3`. Do red packs chase green packs across the map?
 - **Membranes.** One type that likes itself `+1` and a second that likes the first a little `+0.2` but dislikes itself. Does the second wrap around the first like a skin?
 - **No friction.** Drop friction toward 0. Clusters start to vibrate and burst; how low can it go before everything is gas?
+- **Four worlds in one.** 32 types, **Ecosystems** pattern, 100 000 particles in a 20 000 × 15 000 world. Do the four ecosystems end up in separate regions, or keep passing through each other?
 - **Bigger worlds.** 200 000 particles in a 4 000 × 3 000 world is a dense soup. Spread them over 40 000 × 30 000 and many separate colonies appear, and it runs faster too.
 - **Look inside.** Use a few hundred particles and press `F3` to see each particle's ranges and the lines of every pull and push.
 
@@ -129,7 +156,7 @@ Press `Tab` to open the panel. Every change applies live.
 
 <img src="docs/grid.svg" alt="Uniform grid with cells half the attraction range; a particle reads the 5 by 5 cells around it, one memory run per row" width="100%" />
 
-Comparing every particle with every other one is 40 billion checks per frame at 200 000 particles. Instead, the world is split into a **uniform grid** whose cells are **half the attraction range**, rebuilt every frame with a **counting sort**: count particles per cell, prefix-sum the counts into start indices, and scatter the particles so each cell sits in one contiguous slice. A particle then reads only the 5 × 5 cells around it. Half-size cells hug the attraction circle more tightly than 3 × 3 cells of full size, so fewer far particles are checked for nothing.
+Comparing every particle with every other one is a trillion checks per frame at 1 000 000 particles. Instead, the world is split into a **uniform grid** whose cells are **half the attraction range**, rebuilt every frame with a **counting sort**: count particles per cell, prefix-sum the counts into start indices, and scatter the particles so each cell sits in one contiguous slice. A particle then reads only the 5 × 5 cells around it. Half-size cells hug the attraction circle more tightly than 3 × 3 cells of full size, so fewer far particles are checked for nothing.
 
 Because a cell's row neighbours are stored next to each other, each of the 5 rows is read as **one run of memory** instead of 5 separate cells (unless it wraps around the world edge). Forces run on every core with OpenMP in chunks of 64 particles, handed out dynamically so dense clusters do not stall one thread.
 
@@ -147,6 +174,7 @@ ParticleLifeCpp/
 │   │   ├── Interface         tabs, quick menu, save / load
 │   │   ├── PanelBuilder      declares the settings pages
 │   │   ├── AttractionMatrix  the editable attraction table
+│   │   ├── AttractionPattern table generators (Waves, Ecosystems…)
 │   │   └── CameraController  pan and zoom
 │   └── ui/                   reusable widget library (see classes/ui/README.md):
 │                             FlexBox, TabBar, Slider, Dropdown, Button,
@@ -167,7 +195,7 @@ Median time of one `World::update()` with the default forces in the default 4 00
 | 100 000 | 399 ms | ~2.5 |
 | 200 000 | 1 611 ms | ~0.6 |
 
-Cost grows with how many neighbours each particle has, so the same count in a bigger world is much cheaper. The FPS limit defaults to 60 so the simulation keeps a steady pace on small worlds.
+Cost grows with how many neighbours each particle has, so the same count in a bigger world is much cheaper: 1 000 000 particles in a 40 000 × 30 000 world step in about 0.9 s. The FPS limit defaults to 60 so the simulation keeps a steady pace on small worlds.
 
 > 🚧 The [`perf/soa-forces`](https://github.com/gecarval/ParticleLifeCpp/tree/perf/soa-forces) branch goes further: SIMD forces over flat arrays (2.5× to 5× faster on the CPU) and a full GPU path with compute shaders that runs 200 000 particles in about 14 ms per step.
 

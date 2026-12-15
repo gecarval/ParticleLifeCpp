@@ -69,10 +69,11 @@ def save(name, content):
 
 
 # ---------------------------------------------------------------- 1. hero
-def simulate(width, height, count, types, steps, seed):
+def simulate(width, height, count, types, steps, seed, table=None):
     """A small Python version of World::update: 1/d² forces on a wrapping world."""
     rng = random.Random(seed)
-    table = [[rng.uniform(-1, 1) for _ in range(types)] for _ in range(types)]
+    if table is None:
+        table = [[rng.uniform(-1, 1) for _ in range(types)] for _ in range(types)]
     reach, repel, repulsion, strength, friction, core = 48.0, 7.0, 3.0, 10.0, 0.1, 2.5
     pos = [[rng.uniform(0, width), rng.uniform(0, height)] for _ in range(count)]
     vel = [[0.0, 0.0] for _ in range(count)]
@@ -248,7 +249,96 @@ def grid():
     save("grid.svg", svg(W, H, "".join(body)))
 
 
+# ---------------------------------------------------------------- 5. patterns
+PATTERNS = ["Random", "Symmetric", "Clusters", "Snakes", "Chase",
+            "Waves", "Spirals", "Gradient", "Stripes", "Ecosystems"]
+SHAPED = PATTERNS[2:9]
+
+
+def pattern_table(name, types, rng):
+    """Same shapes as AttractionPattern.cpp: types on a ring, value by offset."""
+    order = list(range(types))
+    rng.shuffle(order)
+    phase = rng.uniform(0.25, 0.75) * math.pi
+
+    blocks = [rng.choice(SHAPED) for _ in range(4)]
+
+    def shape(offset, kind=name, types=types):
+        distance = min(offset, types - offset)
+        angle = 2 * math.pi * offset / types
+        if kind == "Clusters":
+            return 1.0 if offset == 0 else -0.4 + 0.6 * rng.uniform(-1, 1)
+        if kind == "Snakes":
+            return 1.0 if offset == 0 else 0.2 if offset == 1 else 0.0
+        if kind == "Chase":
+            if offset == 0:
+                return 0.4
+            if offset == 1:
+                return 0.8
+            return -0.8 if offset == types - 1 else -0.1
+        if kind == "Waves":
+            return math.cos(angle)
+        if kind == "Spirals":
+            return math.cos(angle - phase)
+        if kind == "Gradient":
+            return 1.0 - 4.0 * distance / types
+        return 1.0 if offset == 0 else 0.5 if offset % 2 == 0 else -0.5
+
+    table = [[0.0] * types for _ in range(types)]
+    for a in range(types):
+        for b in range(types):
+            if name in ("Random", "Symmetric"):
+                table[a][b] = rng.uniform(-1, 1)
+            elif name == "Ecosystems":
+                size = (types + 3) // 4
+                block = a // size
+                members = min(size, types - block * size)
+                value = shape((b - a) % members, blocks[block], members) + 0.25 if block == b // size else -0.1
+                table[a][b] = max(-1.0, min(1.0, value + 0.1 * rng.uniform(-1, 1)))
+            else:
+                value = shape((order[b] - order[a]) % types) + 0.1 * rng.uniform(-1, 1)
+                table[a][b] = max(-1.0, min(1.0, value))
+    if name == "Symmetric":
+        for a in range(types):
+            for b in range(a):
+                table[a][b] = table[b][a]
+    return table
+
+
+def ecosystem_colors(types):
+    """One hue family per block of 4 types, so each ecosystem is easy to spot."""
+    colors = []
+    for k in range(types):
+        hue = [0, 120, 210, 300][k // 4] + (k % 4) * 12
+        r, g, b = colorsys.hsv_to_rgb(hue / 360, 0.85, 0.65 + 0.1 * (k % 4))
+        colors.append(f"#{int(r * 255):02x}{int(g * 255):02x}{int(b * 255):02x}")
+    return colors
+
+
+def patterns():
+    W, H, cols = 960, 1035, 3
+    pw, ph, gap, types = 300, 210, 15, 6
+    body = []
+    for i, name in enumerate(PATTERNS):
+        ox = gap + (i % cols) * (pw + gap)
+        oy = gap + (i // cols) * (ph + 30 + gap)
+        wide = name == "Ecosystems"
+        width, kinds = (W - 2 * gap, 16) if wide else (pw, types)
+        colors = ecosystem_colors(kinds) if wide else palette(kinds)
+        table_ = pattern_table(name, kinds, random.Random(i + 1))
+        count, steps = (1600, 500) if wide else (330, 320)
+        pos, kind = simulate(width, ph, count, kinds, steps, 40 + i, table_)
+        body.append(rect(ox, oy, width, ph + 30, "#05070d", 10))
+        for (x, y), k in zip(pos, kind):
+            body.append(dot(ox + x, oy + 30 + y, 3.2, colors[k], 0.2))
+            body.append(dot(ox + x, oy + 30 + y, 1.7, colors[k]))
+        title = "Ecosystems · 16 types in 4 blocks of 4, coloured by block" if wide else name
+        body.append(text(ox + 12, oy + 22, title, 15, TEXT, "bold", "start"))
+    save("patterns.svg", svg(W, H, "".join(body)))
+
+
 hero()
 forces()
 table()
 grid()
+patterns()
