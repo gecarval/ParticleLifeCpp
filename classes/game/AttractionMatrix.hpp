@@ -31,6 +31,8 @@ class AttractionMatrix : public UI {
 
 	AttractionMatrix	   &editHoveredCell();
 	const AttractionMatrix &drawHeaders() const;
+	const AttractionMatrix &drawCellFills() const;
+	const AttractionMatrix &drawCellValues() const;
 	const AttractionMatrix &drawCells() const;
 	const AttractionMatrix &drawInfo() const;
 

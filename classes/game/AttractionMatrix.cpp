@@ -1,5 +1,7 @@
 #include "AttractionMatrix.hpp"
 
+#include "rlgl.h"
+
 #include <algorithm>
 #include <cmath>
 
@@ -92,25 +94,59 @@ const AttractionMatrix &AttractionMatrix::drawHeaders() const {
 	return *this;
 }
 
-const AttractionMatrix &AttractionMatrix::drawCells() const {
-	const std::size_t count = _settings.getTypeCount();
-	const bool		  showNumbers = cellSize() >= minCellSizeForText;
+// Up to 32 x 32 cells, so they go out as one quad batch. Each fill is
+// inset by a pixel and the panel behind shows through as the grid lines.
+const AttractionMatrix &AttractionMatrix::drawCellFills() const {
+	const std::size_t		count = _settings.getTypeCount();
+	const ::Texture2D		texture = GetShapesTexture();
+	const ::Rectangle		source = GetShapesTextureRectangle();
+	const float				u = (source.x + source.width / 2) / texture.width;
+	const float				v = (source.y + source.height / 2) / texture.height;
+	const float				size = cellSize() - 2.0f;
+	const raylib::Rectangle grid = gridBounds();
 
+	rlCheckRenderBatchLimit(static_cast<int>(4 * count * count));
+	rlSetTexture(texture.id);
+	rlBegin(RL_QUADS);
+	rlTexCoord2f(u, v);
+	for (std::size_t row = 0; row < count; ++row) {
+		for (std::size_t column = 0; column < count; ++column) {
+			const raylib::Color color =
+				colorFor(_settings.getAttraction(row, column));
+			const float x = grid.x + cellSize() * column + 1.0f;
+			const float y = grid.y + cellSize() * row + 1.0f;
+			rlColor4ub(color.r, color.g, color.b, color.a);
+			rlVertex2f(x, y);
+			rlVertex2f(x, y + size);
+			rlVertex2f(x + size, y + size);
+			rlVertex2f(x + size, y);
+		}
+	}
+	rlEnd();
+	rlSetTexture(0);
+	return *this;
+}
+
+const AttractionMatrix &AttractionMatrix::drawCellValues() const {
+	const std::size_t count = _settings.getTypeCount();
 	for (std::size_t row = 0; row < count; ++row) {
 		for (std::size_t column = 0; column < count; ++column) {
 			const raylib::Rectangle cell = cellBounds(row, column);
-			const float value = _settings.getAttraction(row, column);
-			DrawRectangleRec(cell, colorFor(value));
-			DrawRectangleLinesEx(cell, 1.0f, _panelColor);
-			if (!showNumbers) continue;
-			const char *text = TextFormat("%.2f", value);
-			const int	textWidth = MeasureText(text, _fontSize - 2);
+			const char			   *text =
+				TextFormat("%.2f", _settings.getAttraction(row, column));
+			const int textWidth = MeasureText(text, _fontSize - 2);
 			DrawText(text,
 					 static_cast<int>(cell.x + (cell.width - textWidth) / 2),
 					 static_cast<int>(cell.y + (cell.height - _fontSize) / 2),
 					 _fontSize - 2, _textColor);
 		}
 	}
+	return *this;
+}
+
+const AttractionMatrix &AttractionMatrix::drawCells() const {
+	drawCellFills();
+	if (cellSize() >= minCellSizeForText) drawCellValues();
 	if (_hasHover)
 		DrawRectangleLinesEx(cellBounds(_hoveredRow, _hoveredColumn), 2.0f,
 							 _textColor);
