@@ -4,6 +4,7 @@
 
 # Compiler settings
 CXX := g++
+AR := gcc-ar
 CXXFLAGS := -Wall -Werror -Wextra -g -O3 -march=native -ffast-math \
             -ftree-vectorize -fopenmp -flto -std=c++20
 
@@ -11,6 +12,7 @@ CXXFLAGS := -Wall -Werror -Wextra -g -O3 -march=native -ffast-math \
 NAME := particlelife
 BUILD_DIR := build
 OBJ_DIR := $(BUILD_DIR)/obj
+UI_LIB := $(BUILD_DIR)/libui.a
 
 # Debugger
 DEBUG := valgrind --leak-check=full --show-leak-kinds=all \
@@ -25,26 +27,28 @@ GAME_DIR := $(CLASS_DIR)/game
 UI_DIR := $(CLASS_DIR)/ui
 INCLUDE_DIR := include
 
-# Project sources
-CLASS_SRC := $(CORE_DIR)/Object.cpp \
-             $(GAME_DIR)/SimulationSettings.cpp \
-             $(GAME_DIR)/DisplaySettings.cpp \
-             $(GAME_DIR)/Particle.cpp \
-             $(GAME_DIR)/ParticleSprites.cpp \
-             $(GAME_DIR)/SpatialGrid.cpp \
-             $(GAME_DIR)/World.cpp \
-             $(UI_DIR)/Focus.cpp \
-             $(UI_DIR)/UI.cpp \
-             $(UI_DIR)/Button.cpp \
-             $(UI_DIR)/Slider.cpp \
-             $(UI_DIR)/Dropdown.cpp \
-             $(UI_DIR)/FlexBox.cpp \
-             $(UI_DIR)/ContextMenu.cpp \
-             $(UI_DIR)/TabBar.cpp \
-             $(GAME_DIR)/AttractionMatrix.cpp \
-             $(GAME_DIR)/PanelBuilder.cpp \
-             $(GAME_DIR)/CameraController.cpp \
-             $(GAME_DIR)/Interface.cpp
+# UI library sources (reusable: depends only on core/ and raylib)
+UI_LIB_SRC := $(CORE_DIR)/Object.cpp \
+              $(UI_DIR)/Focus.cpp \
+              $(UI_DIR)/UI.cpp \
+              $(UI_DIR)/Button.cpp \
+              $(UI_DIR)/Slider.cpp \
+              $(UI_DIR)/Dropdown.cpp \
+              $(UI_DIR)/FlexBox.cpp \
+              $(UI_DIR)/ContextMenu.cpp \
+              $(UI_DIR)/TabBar.cpp
+
+# Game sources
+GAME_SRC := $(GAME_DIR)/SimulationSettings.cpp \
+            $(GAME_DIR)/DisplaySettings.cpp \
+            $(GAME_DIR)/Particle.cpp \
+            $(GAME_DIR)/ParticleSprites.cpp \
+            $(GAME_DIR)/SpatialGrid.cpp \
+            $(GAME_DIR)/World.cpp \
+            $(GAME_DIR)/AttractionMatrix.cpp \
+            $(GAME_DIR)/PanelBuilder.cpp \
+            $(GAME_DIR)/CameraController.cpp \
+            $(GAME_DIR)/Interface.cpp
 
 SRC := $(SRC_DIR)/main.cpp
 
@@ -84,9 +88,9 @@ INC_FLAGS := -I$(CORE_DIR) \
 LIBS := $(LIB_DIR)/libraylib.a -lGL -lm -lpthread -ldl -lrt -lX11 -latomic
 
 # Object files with build directory
-CLASS_OBJ := $(CLASS_SRC:%.cpp=$(OBJ_DIR)/%.o)
+UI_LIB_OBJ := $(UI_LIB_SRC:%.cpp=$(OBJ_DIR)/%.o)
+GAME_OBJ := $(GAME_SRC:%.cpp=$(OBJ_DIR)/%.o)
 OBJS := $(SRC:%.cpp=$(OBJ_DIR)/%.o)
-ALL_OBJS := $(CLASS_OBJ) $(OBJS)
 
 # Colors for output
 RED := \033[0;31m
@@ -103,9 +107,19 @@ ECHO = echo -e
 all: $(NAME)
 	@$(ECHO) "$(GREEN)✓ Build complete: $(NAME)$(NC)"
 
-$(NAME): $(ALL_OBJS)
+$(NAME): $(GAME_OBJ) $(OBJS) $(UI_LIB)
 	@$(ECHO) "$(YELLOW)Linking $(NAME)...$(NC)"
-	@$(CXX) $(CXXFLAGS) $(ALL_OBJS) -o $@ $(LIBS)
+	@$(CXX) $(CXXFLAGS) $(GAME_OBJ) $(OBJS) $(UI_LIB) -o $@ $(LIBS)
+
+# UI static library
+ui: $(UI_LIB)
+	@$(ECHO) "$(GREEN)✓ Build complete: $(UI_LIB)$(NC)"
+
+$(UI_LIB): $(UI_LIB_OBJ)
+	@$(ECHO) "$(YELLOW)Archiving $(UI_LIB)...$(NC)"
+	@mkdir -p $(dir $@)
+	@rm -f $@
+	@$(AR) rcs $@ $(UI_LIB_OBJ)
 
 # Compile project sources
 $(OBJ_DIR)/%.o: %.cpp $(HEADERS)
@@ -141,6 +155,7 @@ verbose: re
 help:
 	@$(ECHO) "Available targets:"
 	@$(ECHO) "  all     - Build the project (default)"
+	@$(ECHO) "  ui      - Build the UI static library ($(UI_LIB))"
 	@$(ECHO) "  clean   - Remove object files"
 	@$(ECHO) "  fclean  - Remove object files and executable"
 	@$(ECHO) "  re      - Rebuild everything"
@@ -149,4 +164,4 @@ help:
 	@$(ECHO) "  verbose - Build with verbose compiler output"
 	@$(ECHO) "  help    - Show this help message"
 
-.PHONY: all clean fclean re run debug verbose help
+.PHONY: all ui clean fclean re run debug verbose help
