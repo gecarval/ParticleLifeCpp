@@ -16,6 +16,18 @@ g++ -std=c++20 -Icore -Iui -Iinclude main.cpp core/*.cpp ui/*.cpp \
     lib/libraylib.a -lGL -lm -lpthread -ldl -lrt -lX11
 ```
 
+### As a static library
+
+In this repo, `make ui` builds `build/libui.a` (core + ui), and the game links against it. Another program can link it the same way:
+
+```sh
+make ui
+g++ -std=c++20 -O3 -flto -Iclasses/core -Iclasses/ui -Iinclude main.cpp \
+    build/libui.a lib/libraylib.a -lGL -lm -lpthread -ldl -lrt -lX11
+```
+
+The archive is built with this repo's flags (`-O3 -march=native -flto`), so link it with the same GCC version on a similar CPU. For a portable archive, rebuild without `-march=native` and `-flto`.
+
 ## How it works
 
 - **One `Focus` per app.** It remembers which widget owns the mouse (a slider being dragged, a panel being moved) and which one owns the keyboard (a slider value being typed). Other widgets ignore input while it is taken.
