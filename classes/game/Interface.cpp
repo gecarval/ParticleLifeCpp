@@ -10,6 +10,7 @@ Interface::Interface(World &world, CameraController &camera,
 	  _rightPressPosition(raylib::Vector2::Zero()) {
 	buildSettingsPanel();
 	buildContextMenu();
+	_panel.setScale(_display.getUiScale());
 }
 
 Interface &Interface::buildSettingsPanel() {
@@ -213,6 +214,7 @@ static bool logFileResult(bool ok, const char *action, const char *path) {
 }
 
 Interface &Interface::saveSettings() {
+	_display.setUiScale(_panel.getScale());
 	logFileResult(_settings.saveToFile(_settingsPath), "Save", _settingsPath);
 	logFileResult(_display.saveToFile(_displayPath), "Save", _displayPath);
 	return *this;
@@ -237,6 +239,7 @@ Interface &Interface::applySettings() {
 Interface &Interface::applyDisplay() {
 	_focus.releaseAll();
 	_display.apply();
+	_panel.setScale(_display.getUiScale());
 	return *this;
 }
 

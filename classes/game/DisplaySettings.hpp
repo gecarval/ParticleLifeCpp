@@ -30,6 +30,7 @@ class DisplaySettings : public Object {
 	bool		_fullscreen;
 	bool		_debugView;
 	int			_fpsLimit;
+	float		_uiScale;
 
 	static constexpr int _defaultFpsLimit = 60;
 	static constexpr int _maxFpsLimit = 1000;
@@ -58,6 +59,8 @@ class DisplaySettings : public Object {
 	void		setDebugView(bool debugView) noexcept;
 	float		getFpsLimit() const noexcept;
 	void		setFpsLimit(float limit) noexcept;
+	float		getUiScale() const noexcept;
+	void		setUiScale(float scale) noexcept;
 
 	const DisplaySettings &apply() const;
 
