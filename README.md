@@ -85,7 +85,7 @@ A fully random table is a lottery. The **Pattern** dropdown on the Table tab bui
 | **Stripes** | every other type on the ring attracts, the ones between repel | two mixed teams that avoid each other |
 | **Ecosystems** | the types split into 4 blocks on the diagonal (8 × 8 at 32 types), each filled by its own pattern plus a small pull inside it; blocks push each other away a little | separate worlds that share the space but keep apart |
 
-Ecosystems shines with many types: set **Particle types** to 32 and the table becomes four 8 × 8 worlds side by side. Four **Ecosystem** dropdowns then pick what fills each block: *Any shape* (a random shaped pattern each time) or any pattern above, even **Ecosystems** again for worlds inside a world. Switch **Colours** to *By ecosystem* to give each block its own hue family (reds, yellow-greens, cyans, purples), like the gallery above.
+Ecosystems shines with many types: set **Particle types** to 32 and the table becomes four 8 × 8 worlds side by side. Four **Ecosystem** dropdowns then pick what fills each block: *Any shape* (a random shaped pattern each time) or any pattern above, even **Ecosystems** again for worlds inside a world. Six **Link** dropdowns (1 – 2, 1 – 3, … 3 – 4) set how each pair of ecosystems treats the other: *Separate* keeps them apart with a small push, or any pattern links them. A link treats the two ecosystems as one group with their types alternating and keeps only the cells where one acts on the other, so *Stripes* makes them alternately chase and avoid each other, *Symmetric* makes the attraction mutual, and *Ecosystems* builds small mixed groups across both. Switch **Colours** to *By ecosystem* to give each block its own hue family (reds, yellow-greens, cyans, purples), like the gallery above.
 
 ## 🧰 Settings
 
@@ -108,12 +108,13 @@ Press `Tab` to open the panel. Every change applies live.
 | **Table** | Attraction table, one cell per colour pair | random | −1 – +1 |
 | | Pattern | Random | 10 patterns |
 | | Ecosystem 1 – 4 (with Ecosystems) | Any shape | any pattern |
+| | Link 1 – 2 … 3 – 4 (with Ecosystems) | Separate | any pattern |
 | | *Generate again* with the same pattern | | |
 | | Colours: Default / By ecosystem | Default | |
 | **Display** | Resolution | 1280 × 720 | 720p to 4K |
 | | Fullscreen · FPS limit | off · 60 | up to 1 000 |
 
-**Save settings** writes `settings.json` (world, particles, forces, table, pattern and ecosystem patterns, colours and the colour mode) and `display.json` (resolution, fullscreen, FPS, debug view, panel scale) next to the binary. **Load settings** reads them back and respawns only if the particle count changed.
+**Save settings** writes `settings.json` (world, particles, forces, table, pattern, ecosystem patterns and links, colours and the colour mode) and `display.json` (resolution, fullscreen, FPS, debug view, panel scale) next to the binary. **Load settings** reads them back and respawns only if the particle count changed.
 
 ## 🎮 Controls
 
