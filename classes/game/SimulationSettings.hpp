@@ -1,6 +1,7 @@
 #ifndef SIMULATIONSETTINGS_HPP
 #define SIMULATIONSETTINGS_HPP
 
+#include "AttractionPattern.hpp"
 #include "Color.hpp"
 #include "Object.hpp"
 #include "Vector2.hpp"
@@ -47,6 +48,7 @@ class SimulationSettings : public Object {
 	Forces						_forces;
 	std::vector<RadiusListener> _radiusListeners;
 	std::mt19937				_rng;
+	AttractionPattern::Kind		_attractionPattern;
 
 	static constexpr float _minRadius = 0.5f;
 	static constexpr float _maxRadius = 100.0f;
@@ -79,7 +81,9 @@ class SimulationSettings : public Object {
 	void		  setColor(std::size_t type, raylib::Color color) noexcept;
 	float getAttraction(std::size_t from, std::size_t to) const noexcept;
 	void  setAttraction(std::size_t from, std::size_t to, float value) noexcept;
-	void  randomizeAttraction(float min = -1.0f, float max = 1.0f);
+	AttractionPattern::Kind getAttractionPattern() const noexcept;
+	void setAttractionPattern(AttractionPattern::Kind pattern);
+	void generateAttraction();
 
 	float getRadius() const noexcept;
 	void  setRadius(float radius);

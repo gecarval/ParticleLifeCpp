@@ -39,7 +39,8 @@ UI_LIB_SRC := $(CORE_DIR)/Object.cpp \
               $(UI_DIR)/TabBar.cpp
 
 # Game sources
-GAME_SRC := $(GAME_DIR)/SimulationSettings.cpp \
+GAME_SRC := $(GAME_DIR)/AttractionPattern.cpp \
+            $(GAME_DIR)/SimulationSettings.cpp \
             $(GAME_DIR)/DisplaySettings.cpp \
             $(GAME_DIR)/Particle.cpp \
             $(GAME_DIR)/ParticleSprites.cpp \
@@ -59,6 +60,7 @@ HEADERS := $(INCLUDE_DIR)/json.hpp \
 		   $(INCLUDE_DIR)/raymath.h \
 		   $(INCLUDE_DIR)/rlgl.h \
 		   $(CORE_DIR)/Object.hpp \
+		   $(GAME_DIR)/AttractionPattern.hpp \
 		   $(GAME_DIR)/SimulationSettings.hpp \
 		   $(GAME_DIR)/DisplaySettings.hpp \
 		   $(GAME_DIR)/Particle.hpp \

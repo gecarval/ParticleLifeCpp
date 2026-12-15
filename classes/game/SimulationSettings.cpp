@@ -8,6 +8,9 @@
 
 using Json = nlohmann::json;
 
+static_assert(AttractionPattern::_maxTypes == SimulationSettings::_maxTypes,
+			  "Patterns must fill the whole attraction table");
+
 static SimulationSettings::Palette makeDefaultPalette() {
 	SimulationSettings::Palette palette{};
 	for (std::size_t i = 0; i < palette.size(); ++i) {
@@ -33,13 +36,14 @@ SimulationSettings::SimulationSettings()
 	  _attractionDistance(_defaultAttractionDistance),
 	  _repulsionDistance(_defaultRepulsionDistance),
 	  _friction(_defaultFriction), _worldSize(4000.0f, 3000.0f),
-	  _particleCount(2000), _forces(), _rng(std::random_device{}()) {
+	  _particleCount(2000), _forces(), _rng(std::random_device{}()),
+	  _attractionPattern(AttractionPattern::Random) {
 	_forces.attractionDistSqr = _attractionDistance * _attractionDistance;
 	_forces.repulsionDistSqr = _repulsionDistance * _repulsionDistance;
 	_forces.repulsionStrength = _defaultRepulsionStrength;
 	_forces.coreDistSqr = _radius * _radius;
 	_forces.strength = _defaultForceStrength;
-	randomizeAttraction();
+	generateAttraction();
 }
 
 SimulationSettings &SimulationSettings::instance() {
@@ -81,11 +85,27 @@ void SimulationSettings::setAttraction(std::size_t from, std::size_t to,
 		_forces.attraction[from][to] = value;
 }
 
-void SimulationSettings::randomizeAttraction(float min, float max) {
-	std::uniform_real_distribution<float> random(std::min(min, max),
-												 std::max(min, max));
-	for (auto &row : _forces.attraction)
-		for (float &value : row) value = random(_rng);
+AttractionPattern::Kind
+SimulationSettings::getAttractionPattern() const noexcept {
+	return _attractionPattern;
+}
+
+void SimulationSettings::setAttractionPattern(AttractionPattern::Kind pattern) {
+	_attractionPattern = pattern < AttractionPattern::KindCount
+							 ? pattern
+							 : AttractionPattern::Random;
+	generateAttraction();
+}
+
+void SimulationSettings::generateAttraction() {
+	AttractionPattern pattern(_attractionPattern, _typeCount, _rng);
+	for (std::size_t from = 0; from < _maxTypes; ++from)
+		for (std::size_t to = 0; to < _maxTypes; ++to)
+			_forces.attraction[from][to] = pattern.valueFor(from, to);
+	if (!pattern.isSymmetric()) return;
+	for (std::size_t from = 0; from < _maxTypes; ++from)
+		for (std::size_t to = 0; to < from; ++to)
+			_forces.attraction[from][to] = _forces.attraction[to][from];
 }
 
 float SimulationSettings::getRadius() const noexcept {
@@ -190,6 +210,7 @@ bool SimulationSettings::saveToFile(const std::string &path) const {
 	json["worldSize"] = Json::array({_worldSize.x, _worldSize.y});
 	json["particleCount"] = _particleCount;
 	json["attraction"] = _forces.attraction;
+	json["attractionPattern"] = AttractionPattern::names()[_attractionPattern];
 	json["palette"] = Json::array();
 	for (const raylib::Color &color : _palette)
 		json["palette"].push_back(colorToJson(color));
@@ -219,6 +240,13 @@ bool SimulationSettings::loadFromFile(const std::string &path) {
 		if (json.contains("worldSize") && json["worldSize"].size() == 2)
 			setWorldSize(raylib::Vector2(json["worldSize"][0].get<float>(),
 										 json["worldSize"][1].get<float>()));
+		const auto &patterns = AttractionPattern::names();
+		const auto	pattern =
+			std::find(patterns.begin(), patterns.end(),
+					  json.value("attractionPattern", std::string()));
+		if (pattern != patterns.end())
+			_attractionPattern = static_cast<AttractionPattern::Kind>(
+				pattern - patterns.begin());
 		if (json.contains("attraction"))
 			_forces.attraction = json["attraction"].get<AttractionTable>();
 		if (json.contains("palette"))

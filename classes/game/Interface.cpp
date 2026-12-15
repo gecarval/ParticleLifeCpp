@@ -113,8 +113,14 @@ Interface &Interface::buildWorldPage(FlexBox &page) {
 Interface &Interface::buildTablePage(FlexBox &page) {
 	PanelBuilder(page, _settings)
 		.attractionMatrix()
-		.button("Randomize attraction",
-				[this] { _settings.randomizeAttraction(); });
+		.dropdown(
+			"Pattern", AttractionPattern::names(),
+			[this] { return _settings.getAttractionPattern(); },
+			[this](std::size_t index) {
+				_settings.setAttractionPattern(
+					static_cast<AttractionPattern::Kind>(index));
+			})
+		.button("Generate again", [this] { _settings.generateAttraction(); });
 	return *this;
 }
 
@@ -148,8 +154,8 @@ Interface &Interface::buildDisplayPage(FlexBox &page) {
 }
 
 Interface &Interface::buildContextMenu() {
-	_menu.addItem("Randomize attraction",
-				  [this] { _settings.randomizeAttraction(); });
+	_menu.addItem("Generate attraction",
+				  [this] { _settings.generateAttraction(); });
 	_menu.addItem("Respawn particles", [this] { respawn(); });
 	_menu.addItem("Toggle debug view", [this] { toggleDebugView(); });
 	_menu.addItem("Show / hide settings", [this] { toggleSettings(); });
