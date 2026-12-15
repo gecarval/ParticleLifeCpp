@@ -38,6 +38,13 @@ raylib::Vector2 FlexBox::toLocal(raylib::Vector2 screen) const noexcept {
 	return origin + (screen - origin) / _scale;
 }
 
+raylib::Rectangle FlexBox::childViewport() const noexcept {
+	const raylib::Rectangle view = getViewport();
+	const raylib::Vector2	origin = toLocal(raylib::Vector2(view.x, view.y));
+	return raylib::Rectangle(origin.x, origin.y, view.width / _scale,
+							 view.height / _scale);
+}
+
 void FlexBox::beginScale() const {
 	if (_scale == 1.0f) return;
 	rlPushMatrix();
@@ -88,14 +95,17 @@ FlexBox &FlexBox::add(std::unique_ptr<UI> child) {
 }
 
 bool FlexBox::update(raylib::Vector2 mouse, Focus &focus) {
+	const raylib::Vector2 local = toLocal(mouse);
 	if (!_visible) return false;
 	if (focus.hasMouse(*this)) return dragTo(mouse, focus);
 	if (startedDragging(mouse, focus)) return true;
 
-	const raylib::Vector2 local = toLocal(mouse);
-	bool				  captured = false;
-	for (const std::unique_ptr<UI> &child : _children)
+	const raylib::Rectangle view = childViewport();
+	bool					captured = false;
+	for (const std::unique_ptr<UI> &child : _children) {
+		child->setViewport(view);
 		if (child->update(local, focus)) captured = true;
+	}
 	return captured || contains(local);
 }
 

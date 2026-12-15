@@ -22,15 +22,21 @@ class Dropdown : public UI {
 	bool					 _open;
 	bool					 _hovered;
 	std::size_t				 _hoveredOption;
+	std::size_t				 _firstVisible;
 
 	static constexpr std::size_t _none = static_cast<std::size_t>(-1);
 	static constexpr float		 _labelHeight = 18.0f;
 	static constexpr float		 _optionHeight = 24.0f;
+	static constexpr float		 _scrollBarWidth = 4.0f;
 
 	raylib::Rectangle box() const noexcept;
 	raylib::Rectangle listBounds() const noexcept;
 	raylib::Rectangle optionBounds(std::size_t index) const noexcept;
 	std::size_t		  optionAt(raylib::Vector2 point) const noexcept;
+	std::size_t		  visibleCount() const noexcept;
+	Dropdown		 &scrollTo(std::size_t first) noexcept;
+	Dropdown		 &scrollWithWheel(raylib::Vector2 mouse) noexcept;
+	const Dropdown	 &drawScrollBar() const;
 	std::size_t		  getSelected() const;
 	Dropdown		 &handleRelease(Focus &focus);
 	const Dropdown	 &drawText(const std::string	   &text,

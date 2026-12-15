@@ -13,6 +13,8 @@ class UI : public Object {
   protected:
 	raylib::Rectangle _bounds;
 	bool			  _visible;
+	// Visible area in this widget's coordinates; empty means the screen.
+	raylib::Rectangle _viewport;
 
 	static constexpr int		   _fontSize = 14;
 	static constexpr raylib::Color _panelColor = raylib::Color(28, 28, 34, 235);
@@ -46,6 +48,8 @@ class UI : public Object {
 	bool			  contains(raylib::Vector2 point) const noexcept;
 	bool			  isVisible() const noexcept;
 	UI				 &setVisible(bool visible) noexcept;
+	UI				 &setViewport(raylib::Rectangle viewport) noexcept;
+	raylib::Rectangle getViewport() const noexcept;
 
 	std::string_view className() const noexcept override;
 };

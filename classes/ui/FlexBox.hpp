@@ -33,6 +33,7 @@ class FlexBox : public UI {
 	raylib::Rectangle titleBar() const noexcept;
 	raylib::Rectangle resizeGrip() const noexcept;
 	raylib::Vector2	  toLocal(raylib::Vector2 screen) const noexcept;
+	raylib::Rectangle childViewport() const noexcept;
 	void			  beginScale() const;
 	void			  endScale() const;
 	void			  drawFrame() const;

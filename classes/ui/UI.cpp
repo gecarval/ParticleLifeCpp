@@ -1,6 +1,7 @@
 #include "UI.hpp"
 
-UI::UI(raylib::Rectangle bounds) noexcept : _bounds(bounds), _visible(true) {
+UI::UI(raylib::Rectangle bounds) noexcept
+	: _bounds(bounds), _visible(true), _viewport(0, 0, 0, 0) {
 }
 
 void UI::drawOverlay() const {
@@ -41,6 +42,17 @@ bool UI::isVisible() const noexcept {
 UI &UI::setVisible(bool visible) noexcept {
 	_visible = visible;
 	return *this;
+}
+
+UI &UI::setViewport(raylib::Rectangle viewport) noexcept {
+	_viewport = viewport;
+	return *this;
+}
+
+raylib::Rectangle UI::getViewport() const noexcept {
+	if (_viewport.width > 0.0f && _viewport.height > 0.0f) return _viewport;
+	return raylib::Rectangle(0, 0, static_cast<float>(GetScreenWidth()),
+							 static_cast<float>(GetScreenHeight()));
 }
 
 std::string_view UI::className() const noexcept {
