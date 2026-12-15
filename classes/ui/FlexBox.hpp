@@ -22,6 +22,7 @@ class FlexBox : public UI {
 	raylib::Vector2					 _dragOffset;
 	float							 _scale;
 	bool							 _resizing;
+	bool							 _gripHovered;
 
 	static constexpr float _titleHeight = 24.0f;
 	static constexpr float _gripSize = 12.0f;
@@ -34,6 +35,7 @@ class FlexBox : public UI {
 	raylib::Rectangle resizeGrip() const noexcept;
 	raylib::Vector2	  toLocal(raylib::Vector2 screen) const noexcept;
 	raylib::Rectangle childViewport() const noexcept;
+	void			  updateGripHover(raylib::Vector2 local, Focus &focus);
 	void			  beginScale() const;
 	void			  endScale() const;
 	void			  drawFrame() const;

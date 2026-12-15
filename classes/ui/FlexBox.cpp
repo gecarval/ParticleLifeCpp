@@ -8,7 +8,8 @@ FlexBox::FlexBox(const std::string &title, raylib::Vector2 position,
 				 Direction direction, float padding, float gap)
 	: UI(raylib::Rectangle(position.x, position.y, 0, 0)), _title(title),
 	  _direction(direction), _padding(padding), _gap(gap),
-	  _dragOffset(raylib::Vector2::Zero()), _scale(1.0f), _resizing(false) {
+	  _dragOffset(raylib::Vector2::Zero()), _scale(1.0f), _resizing(false),
+	  _gripHovered(false) {
 	layout();
 }
 
@@ -96,6 +97,7 @@ FlexBox &FlexBox::add(std::unique_ptr<UI> child) {
 
 bool FlexBox::update(raylib::Vector2 mouse, Focus &focus) {
 	const raylib::Vector2 local = toLocal(mouse);
+	updateGripHover(local, focus);
 	if (!_visible) return false;
 	if (focus.hasMouse(*this)) return dragTo(mouse, focus);
 	if (startedDragging(mouse, focus)) return true;
@@ -107,6 +109,20 @@ bool FlexBox::update(raylib::Vector2 mouse, Focus &focus) {
 		if (child->update(local, focus)) captured = true;
 	}
 	return captured || contains(local);
+}
+
+// The grip lights up and shows a resize cursor so it reads as draggable.
+void FlexBox::updateGripHover(raylib::Vector2 local, Focus &focus) {
+	bool hovered = false;
+	if (_visible && hasTitle())
+		hovered = focus.hasMouse(*this)
+					  ? _resizing
+					  : focus.isMouseFreeFor(*this) &&
+							CheckCollisionPointRec(local, resizeGrip());
+	if (hovered != _gripHovered)
+		SetMouseCursor(hovered ? MOUSE_CURSOR_RESIZE_NWSE
+							   : MOUSE_CURSOR_DEFAULT);
+	_gripHovered = hovered;
 }
 
 bool FlexBox::startedDragging(raylib::Vector2 mouse, Focus &focus) {
@@ -165,7 +181,8 @@ void FlexBox::drawGrip() const {
 	const raylib::Rectangle grip = resizeGrip();
 	const raylib::Vector2	corner(grip.x + grip.width, grip.y + grip.height);
 	DrawTriangle(raylib::Vector2(corner.x, grip.y),
-				 raylib::Vector2(grip.x, corner.y), corner, _borderColor);
+				 raylib::Vector2(grip.x, corner.y), corner,
+				 _gripHovered ? _activeColor : _borderColor);
 }
 
 FlexBox &FlexBox::setPosition(raylib::Vector2 position) {
