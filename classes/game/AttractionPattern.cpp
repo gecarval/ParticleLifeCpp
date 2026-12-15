@@ -143,9 +143,13 @@ void AttractionPattern::fillShaped(Table &table, std::size_t first) {
 
 // Types are split into blocks along the table's diagonal, 8 x 8 at 32
 // types. Each block is filled by its own pattern, ecosystems included.
-void AttractionPattern::fillEcosystems(Table &table, std::size_t first) {
+std::size_t AttractionPattern::ecosystemCount() const noexcept {
 	const std::size_t size = ecosystemSize(_types);
-	const std::size_t count = (_types + size - 1) / size;
+	return (_types + size - 1) / size;
+}
+
+void AttractionPattern::fillEcosystems(Table &table, std::size_t first) {
+	const std::size_t count = ecosystemCount();
 	for (std::size_t a = 0; a < count; ++a) {
 		fillBlock(table, first, a);
 		for (std::size_t b = a + 1; b < count; ++b)
@@ -211,6 +215,17 @@ void AttractionPattern::fill(Table &table, std::size_t first) {
 		fillEcosystems(table, first);
 	else
 		fillShaped(table, first);
+}
+
+void AttractionPattern::fillEcosystem(Table &table, std::size_t block) {
+	if (block < ecosystemCount()) fillBlock(table, 0, block);
+}
+
+void AttractionPattern::fillLink(Table &table, std::size_t link) {
+	const std::size_t count = ecosystemCount();
+	for (std::size_t a = 0; a < count; ++a)
+		for (std::size_t b = a + 1; b < count; ++b)
+			if (linkIndex(a, b) == link) linkBlocks(table, 0, a, b);
 }
 
 std::string_view AttractionPattern::className() const noexcept {

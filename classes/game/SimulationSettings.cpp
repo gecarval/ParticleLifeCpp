@@ -153,14 +153,17 @@ void SimulationSettings::setAttractionPattern(AttractionPattern::Kind pattern) {
 	generateAttraction();
 }
 
+AttractionPattern SimulationSettings::currentPattern() {
+	return AttractionPattern(_attractionPattern, _typeCount, _rng,
+							 _ecosystemPatterns, _ecosystemLinks);
+}
+
 // Types past the current count stay random, ready if the count grows.
 void SimulationSettings::generateAttraction() {
 	std::uniform_real_distribution<float> random(-1.0f, 1.0f);
 	for (auto &row : _forces.attraction)
 		for (float &value : row) value = random(_rng);
-	AttractionPattern(_attractionPattern, _typeCount, _rng, _ecosystemPatterns,
-					  _ecosystemLinks)
-		.fill(_forces.attraction);
+	currentPattern().fill(_forces.attraction);
 }
 
 AttractionPattern::Kind
@@ -176,7 +179,7 @@ void SimulationSettings::setEcosystemPattern(std::size_t			 block,
 									? pattern
 									: AttractionPattern::_anyShape;
 	if (_attractionPattern == AttractionPattern::Ecosystems)
-		generateAttraction();
+		currentPattern().fillEcosystem(_forces.attraction, block);
 }
 
 AttractionPattern::Kind
@@ -192,7 +195,7 @@ void SimulationSettings::setEcosystemLink(std::size_t			  link,
 								? pattern
 								: AttractionPattern::_separate;
 	if (_attractionPattern == AttractionPattern::Ecosystems)
-		generateAttraction();
+		currentPattern().fillLink(_forces.attraction, link);
 }
 
 float SimulationSettings::getRadius() const noexcept {

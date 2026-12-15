@@ -66,6 +66,7 @@ class SimulationSettings : public Object {
 
 	SimulationSettings();
 	SimulationSettings &notifyRadiusChanged();
+	AttractionPattern	currentPattern();
 
   public:
 	static SimulationSettings &instance();

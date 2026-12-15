@@ -54,6 +54,7 @@ class AttractionPattern : public Object {
 	float		shape(std::size_t offset);
 	Kind		resolve(Kind choice);
 	std::size_t blockMembers(std::size_t block) const noexcept;
+	std::size_t ecosystemCount() const noexcept;
 	void		fillRandom(Table &table, std::size_t first);
 	void		fillShaped(Table &table, std::size_t first);
 	void		fillEcosystems(Table &table, std::size_t first);
@@ -81,6 +82,9 @@ class AttractionPattern : public Object {
 
 	// Fills the square of the table that starts at row and column first.
 	void fill(Table &table, std::size_t first = 0);
+	// Refill one ecosystem or one link, leaving the rest of the table as is.
+	void fillEcosystem(Table &table, std::size_t block);
+	void fillLink(Table &table, std::size_t link);
 
 	std::string_view className() const noexcept override;
 };
