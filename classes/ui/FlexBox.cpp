@@ -99,6 +99,7 @@ bool FlexBox::update(raylib::Vector2 mouse, Focus &focus) {
 	const raylib::Vector2 local = toLocal(mouse);
 	updateGripHover(local, focus);
 	if (!_visible) return false;
+	keepOnScreen();
 	if (focus.hasMouse(*this)) return dragTo(mouse, focus);
 	if (startedDragging(mouse, focus)) return true;
 
@@ -143,12 +144,43 @@ bool FlexBox::dragTo(raylib::Vector2 mouse, Focus &focus) {
 	}
 	if (!_resizing) {
 		setPosition(mouse - _dragOffset);
+		keepOnScreen();
 		return true;
 	}
 	// Keep the grip under the mouse: the scale is how far it was pulled.
 	const raylib::Vector2 pulled = mouse - getPosition();
-	setScale(std::max(pulled.x / _bounds.width, pulled.y / _bounds.height));
+	setScale(
+		std::min(std::max(pulled.x / _bounds.width, pulled.y / _bounds.height),
+				 fittingScale()));
 	return true;
+}
+
+// The largest scale that still keeps the box inside the screen margin.
+float FlexBox::fittingScale() const noexcept {
+	const raylib::Rectangle view = getViewport();
+	const float				right = view.x + view.width - _screenMargin;
+	const float				bottom = view.y + view.height - _screenMargin;
+	return std::min((right - _bounds.x) / _bounds.width,
+					(bottom - _bounds.y) / _bounds.height);
+}
+
+// A titled box is a window: it never leaves the screen, even after the
+// window shrinks or a taller page is shown.
+void FlexBox::keepOnScreen() {
+	if (!hasTitle()) return;
+	const raylib::Rectangle view = getViewport();
+	const float				room = 2.0f * _screenMargin;
+	const float largest = std::min((view.width - room) / _bounds.width,
+								   (view.height - room) / _bounds.height);
+	if (_scale > largest) setScale(largest);
+	const raylib::Vector2 size = getSize() * _scale;
+	const float			  maxX = view.x + view.width - size.x - _screenMargin;
+	const float			  maxY = view.y + view.height - size.y - _screenMargin;
+	const raylib::Vector2 position(
+		std::max(view.x + _screenMargin, std::min(_bounds.x, maxX)),
+		std::max(view.y + _screenMargin, std::min(_bounds.y, maxY)));
+	if (position.x != _bounds.x || position.y != _bounds.y)
+		setPosition(position);
 }
 
 void FlexBox::draw() const {

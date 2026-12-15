@@ -28,6 +28,7 @@ class FlexBox : public UI {
 	static constexpr float _gripSize = 12.0f;
 	static constexpr float _minScale = 0.75f;
 	static constexpr float _maxScale = 3.0f;
+	static constexpr float _screenMargin = 8.0f;
 
 	bool			  hasTitle() const noexcept;
 	float			  titleHeight() const noexcept;
@@ -36,6 +37,8 @@ class FlexBox : public UI {
 	raylib::Vector2	  toLocal(raylib::Vector2 screen) const noexcept;
 	raylib::Rectangle childViewport() const noexcept;
 	void			  updateGripHover(raylib::Vector2 local, Focus &focus);
+	float			  fittingScale() const noexcept;
+	void			  keepOnScreen();
 	void			  beginScale() const;
 	void			  endScale() const;
 	void			  drawFrame() const;
