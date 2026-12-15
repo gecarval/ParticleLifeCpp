@@ -49,6 +49,7 @@ class SimulationSettings : public Object {
 	std::vector<RadiusListener> _radiusListeners;
 	std::mt19937				_rng;
 	AttractionPattern::Kind		_attractionPattern;
+	bool						_colorByEcosystem;
 
 	static constexpr float _minRadius = 0.5f;
 	static constexpr float _maxRadius = 100.0f;
@@ -84,6 +85,8 @@ class SimulationSettings : public Object {
 	AttractionPattern::Kind getAttractionPattern() const noexcept;
 	void setAttractionPattern(AttractionPattern::Kind pattern);
 	void generateAttraction();
+	bool isColorByEcosystem() const noexcept;
+	void setColorByEcosystem(bool enabled) noexcept;
 
 	float getRadius() const noexcept;
 	void  setRadius(float radius);

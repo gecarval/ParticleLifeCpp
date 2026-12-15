@@ -20,6 +20,25 @@ static SimulationSettings::Palette makeDefaultPalette() {
 	return palette;
 }
 
+// One hue family per ecosystem block, so each block reads as one group.
+static SimulationSettings::Palette makeEcosystemPalette(std::size_t types) {
+	static constexpr float		familySpread = 40.0f;
+	SimulationSettings::Palette palette = makeDefaultPalette();
+	const std::size_t			size = AttractionPattern::ecosystemSize(types);
+	for (std::size_t type = 0; type < types; ++type) {
+		const std::size_t block = type / size;
+		const float		  shade = size > 1 ? static_cast<float>(type % size) /
+												 static_cast<float>(size - 1)
+										   : 0.5f;
+		const float		  hue = 90.0f * static_cast<float>(block) +
+								familySpread * (shade - 0.5f) + 360.0f;
+		const float		  value = type % 2 == 0 ? 0.95f : 0.75f;
+		palette[type] =
+			raylib::Color(::ColorFromHSV(std::fmod(hue, 360.0f), 0.85f, value));
+	}
+	return palette;
+}
+
 static Json colorToJson(raylib::Color color) {
 	return Json::array({color.r, color.g, color.b, color.a});
 }
@@ -37,7 +56,7 @@ SimulationSettings::SimulationSettings()
 	  _repulsionDistance(_defaultRepulsionDistance),
 	  _friction(_defaultFriction), _worldSize(4000.0f, 3000.0f),
 	  _particleCount(2000), _forces(), _rng(std::random_device{}()),
-	  _attractionPattern(AttractionPattern::Random) {
+	  _attractionPattern(AttractionPattern::Random), _colorByEcosystem(false) {
 	_forces.attractionDistSqr = _attractionDistance * _attractionDistance;
 	_forces.repulsionDistSqr = _repulsionDistance * _repulsionDistance;
 	_forces.repulsionStrength = _defaultRepulsionStrength;
@@ -62,6 +81,7 @@ std::size_t SimulationSettings::getTypeCount() const noexcept {
 
 void SimulationSettings::setTypeCount(std::size_t count) noexcept {
 	_typeCount = std::clamp(count, _minTypes, _maxTypes);
+	if (_colorByEcosystem) _palette = makeEcosystemPalette(_typeCount);
 }
 
 raylib::Color SimulationSettings::getColor(std::size_t type) const noexcept {
@@ -83,6 +103,16 @@ void SimulationSettings::setAttraction(std::size_t from, std::size_t to,
 									   float value) noexcept {
 	if (from < _maxTypes && to < _maxTypes)
 		_forces.attraction[from][to] = value;
+}
+
+bool SimulationSettings::isColorByEcosystem() const noexcept {
+	return _colorByEcosystem;
+}
+
+void SimulationSettings::setColorByEcosystem(bool enabled) noexcept {
+	_colorByEcosystem = enabled;
+	_palette =
+		enabled ? makeEcosystemPalette(_typeCount) : makeDefaultPalette();
 }
 
 AttractionPattern::Kind
@@ -211,6 +241,7 @@ bool SimulationSettings::saveToFile(const std::string &path) const {
 	json["particleCount"] = _particleCount;
 	json["attraction"] = _forces.attraction;
 	json["attractionPattern"] = AttractionPattern::names()[_attractionPattern];
+	json["colorByEcosystem"] = _colorByEcosystem;
 	json["palette"] = Json::array();
 	for (const raylib::Color &color : _palette)
 		json["palette"].push_back(colorToJson(color));
@@ -247,6 +278,7 @@ bool SimulationSettings::loadFromFile(const std::string &path) {
 		if (pattern != patterns.end())
 			_attractionPattern = static_cast<AttractionPattern::Kind>(
 				pattern - patterns.begin());
+		_colorByEcosystem = json.value("colorByEcosystem", _colorByEcosystem);
 		if (json.contains("attraction"))
 			_forces.attraction = json["attraction"].get<AttractionTable>();
 		if (json.contains("palette"))

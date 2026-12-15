@@ -34,6 +34,10 @@ const std::vector<std::string> &AttractionPattern::names() {
 	return names;
 }
 
+std::size_t AttractionPattern::ecosystemSize(std::size_t types) noexcept {
+	return std::max<std::size_t>(1, (types + _ecosystems - 1) / _ecosystems);
+}
+
 float AttractionPattern::unitRandom() {
 	return _noise(_rng);
 }
@@ -71,7 +75,7 @@ float AttractionPattern::shape(Kind kind, std::size_t offset,
 
 // Types are split into blocks along the table's diagonal, 8 x 8 at 32 types.
 float AttractionPattern::ecosystemValue(std::size_t from, std::size_t to) {
-	const std::size_t blockSize = (_types + _ecosystems - 1) / _ecosystems;
+	const std::size_t blockSize = ecosystemSize(_types);
 	const std::size_t block = from / blockSize;
 	if (block != to / blockSize) return ecosystemRepulsion;
 

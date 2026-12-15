@@ -53,6 +53,7 @@ class AttractionPattern : public Object {
 	~AttractionPattern() noexcept override = default;
 
 	static const std::vector<std::string> &names();
+	static std::size_t ecosystemSize(std::size_t types) noexcept;
 
 	float valueFor(std::size_t from, std::size_t to);
 	bool  isSymmetric() const noexcept;

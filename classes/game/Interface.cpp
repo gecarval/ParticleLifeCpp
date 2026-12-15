@@ -121,7 +121,16 @@ Interface &Interface::buildTablePage(FlexBox &page) {
 				_settings.setAttractionPattern(
 					static_cast<AttractionPattern::Kind>(index));
 			})
-		.button("Generate again", [this] { _settings.generateAttraction(); });
+		.button("Generate again", [this] { _settings.generateAttraction(); })
+		.labelButton(
+			[this] {
+				return std::string("Colours: ") +
+					   (_settings.isColorByEcosystem() ? "By ecosystem"
+													   : "Default");
+			},
+			[this] {
+				_settings.setColorByEcosystem(!_settings.isColorByEcosystem());
+			});
 	return *this;
 }
 
