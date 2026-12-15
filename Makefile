@@ -20,12 +20,13 @@ DEBUG := valgrind --leak-check=full --show-leak-kinds=all \
 SRC_DIR := src
 LIB_DIR := lib
 CLASS_DIR := classes
+CORE_DIR := $(CLASS_DIR)/core
 GAME_DIR := $(CLASS_DIR)/game
 UI_DIR := $(CLASS_DIR)/ui
 INCLUDE_DIR := include
 
 # Project sources
-CLASS_SRC := $(GAME_DIR)/Object.cpp \
+CLASS_SRC := $(CORE_DIR)/Object.cpp \
              $(GAME_DIR)/SimulationSettings.cpp \
              $(GAME_DIR)/DisplaySettings.cpp \
              $(GAME_DIR)/Particle.cpp \
@@ -40,8 +41,8 @@ CLASS_SRC := $(GAME_DIR)/Object.cpp \
              $(UI_DIR)/FlexBox.cpp \
              $(UI_DIR)/ContextMenu.cpp \
              $(UI_DIR)/TabBar.cpp \
-             $(UI_DIR)/AttractionMatrix.cpp \
-             $(UI_DIR)/PanelBuilder.cpp \
+             $(GAME_DIR)/AttractionMatrix.cpp \
+             $(GAME_DIR)/PanelBuilder.cpp \
              $(GAME_DIR)/CameraController.cpp \
              $(GAME_DIR)/Interface.cpp
 
@@ -53,7 +54,7 @@ HEADERS := $(INCLUDE_DIR)/json.hpp \
 		   $(INCLUDE_DIR)/raylib.h \
 		   $(INCLUDE_DIR)/raymath.h \
 		   $(INCLUDE_DIR)/rlgl.h \
-		   $(GAME_DIR)/Object.hpp \
+		   $(CORE_DIR)/Object.hpp \
 		   $(GAME_DIR)/SimulationSettings.hpp \
 		   $(GAME_DIR)/DisplaySettings.hpp \
 		   $(GAME_DIR)/Particle.hpp \
@@ -68,13 +69,14 @@ HEADERS := $(INCLUDE_DIR)/json.hpp \
 		   $(UI_DIR)/FlexBox.hpp \
 		   $(UI_DIR)/ContextMenu.hpp \
 		   $(UI_DIR)/TabBar.hpp \
-		   $(UI_DIR)/AttractionMatrix.hpp \
-		   $(UI_DIR)/PanelBuilder.hpp \
+		   $(GAME_DIR)/AttractionMatrix.hpp \
+		   $(GAME_DIR)/PanelBuilder.hpp \
 		   $(GAME_DIR)/CameraController.hpp \
 		   $(GAME_DIR)/Interface.hpp
 
 # Include paths
-INC_FLAGS := -I$(GAME_DIR) \
+INC_FLAGS := -I$(CORE_DIR) \
+             -I$(GAME_DIR) \
              -I$(UI_DIR) \
              -I$(INCLUDE_DIR)
 

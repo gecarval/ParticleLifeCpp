@@ -2,6 +2,7 @@
 -std=c++20
 -Wall
 -Wextra
+-Iclasses/core
 -Iclasses/game
 -Iclasses/ui
 -Iinclude

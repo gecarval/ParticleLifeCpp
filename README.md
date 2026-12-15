@@ -137,6 +137,7 @@ Because a cell's row neighbours are stored next to each other, each of the 5 row
 ParticleLifeCpp/
 ├── src/main.cpp              window, main loop
 ├── classes/
+│   ├── core/                 Object, the shared base class
 │   ├── game/                 simulation and managers
 │   │   ├── World             particles, force step, integration, drawing
 │   │   ├── SpatialGrid       counting-sort uniform grid
@@ -144,10 +145,12 @@ ParticleLifeCpp/
 │   │   ├── SimulationSettings  forces, table, colours, limits, JSON
 │   │   ├── DisplaySettings   resolution, fullscreen, FPS, JSON
 │   │   ├── Interface         tabs, quick menu, save / load
+│   │   ├── PanelBuilder      declares the settings pages
+│   │   ├── AttractionMatrix  the editable attraction table
 │   │   └── CameraController  pan and zoom
-│   └── ui/                   widgets: FlexBox, TabBar, Slider, Dropdown,
-│                             Button, ContextMenu, AttractionMatrix,
-│                             PanelBuilder, Focus
+│   └── ui/                   reusable widget library (see classes/ui/README.md):
+│                             FlexBox, TabBar, Slider, Dropdown, Button,
+│                             ContextMenu, Focus
 ├── include/                  bundled raylib, raylib-cpp, nlohmann/json
 ├── lib/                      prebuilt raylib 5.5
 └── docs/                     README diagrams (python3 docs/make_diagrams.py docs)
