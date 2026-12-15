@@ -20,28 +20,30 @@ DEBUG := valgrind --leak-check=full --show-leak-kinds=all \
 SRC_DIR := src
 LIB_DIR := lib
 CLASS_DIR := classes
+GAME_DIR := $(CLASS_DIR)/game
+UI_DIR := $(CLASS_DIR)/ui
 INCLUDE_DIR := include
 
 # Project sources
-CLASS_SRC := $(CLASS_DIR)/Object.cpp \
-             $(CLASS_DIR)/SimulationSettings.cpp \
-             $(CLASS_DIR)/DisplaySettings.cpp \
-             $(CLASS_DIR)/Particle.cpp \
-             $(CLASS_DIR)/ParticleSprites.cpp \
-             $(CLASS_DIR)/SpatialGrid.cpp \
-             $(CLASS_DIR)/World.cpp \
-             $(CLASS_DIR)/Focus.cpp \
-             $(CLASS_DIR)/UI.cpp \
-             $(CLASS_DIR)/Button.cpp \
-             $(CLASS_DIR)/Slider.cpp \
-             $(CLASS_DIR)/Dropdown.cpp \
-             $(CLASS_DIR)/FlexBox.cpp \
-             $(CLASS_DIR)/ContextMenu.cpp \
-             $(CLASS_DIR)/TabBar.cpp \
-             $(CLASS_DIR)/AttractionMatrix.cpp \
-             $(CLASS_DIR)/PanelBuilder.cpp \
-             $(CLASS_DIR)/CameraController.cpp \
-             $(CLASS_DIR)/Interface.cpp
+CLASS_SRC := $(GAME_DIR)/Object.cpp \
+             $(GAME_DIR)/SimulationSettings.cpp \
+             $(GAME_DIR)/DisplaySettings.cpp \
+             $(GAME_DIR)/Particle.cpp \
+             $(GAME_DIR)/ParticleSprites.cpp \
+             $(GAME_DIR)/SpatialGrid.cpp \
+             $(GAME_DIR)/World.cpp \
+             $(UI_DIR)/Focus.cpp \
+             $(UI_DIR)/UI.cpp \
+             $(UI_DIR)/Button.cpp \
+             $(UI_DIR)/Slider.cpp \
+             $(UI_DIR)/Dropdown.cpp \
+             $(UI_DIR)/FlexBox.cpp \
+             $(UI_DIR)/ContextMenu.cpp \
+             $(UI_DIR)/TabBar.cpp \
+             $(UI_DIR)/AttractionMatrix.cpp \
+             $(UI_DIR)/PanelBuilder.cpp \
+             $(GAME_DIR)/CameraController.cpp \
+             $(GAME_DIR)/Interface.cpp
 
 SRC := $(SRC_DIR)/main.cpp
 
@@ -51,28 +53,29 @@ HEADERS := $(INCLUDE_DIR)/json.hpp \
 		   $(INCLUDE_DIR)/raylib.h \
 		   $(INCLUDE_DIR)/raymath.h \
 		   $(INCLUDE_DIR)/rlgl.h \
-		   $(CLASS_DIR)/Object.hpp \
-		   $(CLASS_DIR)/SimulationSettings.hpp \
-		   $(CLASS_DIR)/DisplaySettings.hpp \
-		   $(CLASS_DIR)/Particle.hpp \
-		   $(CLASS_DIR)/ParticleSprites.hpp \
-		   $(CLASS_DIR)/SpatialGrid.hpp \
-		   $(CLASS_DIR)/World.hpp \
-		   $(CLASS_DIR)/Focus.hpp \
-		   $(CLASS_DIR)/UI.hpp \
-		   $(CLASS_DIR)/Button.hpp \
-		   $(CLASS_DIR)/Slider.hpp \
-		   $(CLASS_DIR)/Dropdown.hpp \
-		   $(CLASS_DIR)/FlexBox.hpp \
-		   $(CLASS_DIR)/ContextMenu.hpp \
-		   $(CLASS_DIR)/TabBar.hpp \
-		   $(CLASS_DIR)/AttractionMatrix.hpp \
-		   $(CLASS_DIR)/PanelBuilder.hpp \
-		   $(CLASS_DIR)/CameraController.hpp \
-		   $(CLASS_DIR)/Interface.hpp
+		   $(GAME_DIR)/Object.hpp \
+		   $(GAME_DIR)/SimulationSettings.hpp \
+		   $(GAME_DIR)/DisplaySettings.hpp \
+		   $(GAME_DIR)/Particle.hpp \
+		   $(GAME_DIR)/ParticleSprites.hpp \
+		   $(GAME_DIR)/SpatialGrid.hpp \
+		   $(GAME_DIR)/World.hpp \
+		   $(UI_DIR)/Focus.hpp \
+		   $(UI_DIR)/UI.hpp \
+		   $(UI_DIR)/Button.hpp \
+		   $(UI_DIR)/Slider.hpp \
+		   $(UI_DIR)/Dropdown.hpp \
+		   $(UI_DIR)/FlexBox.hpp \
+		   $(UI_DIR)/ContextMenu.hpp \
+		   $(UI_DIR)/TabBar.hpp \
+		   $(UI_DIR)/AttractionMatrix.hpp \
+		   $(UI_DIR)/PanelBuilder.hpp \
+		   $(GAME_DIR)/CameraController.hpp \
+		   $(GAME_DIR)/Interface.hpp
 
 # Include paths
-INC_FLAGS := -I$(CLASS_DIR) \
+INC_FLAGS := -I$(GAME_DIR) \
+             -I$(UI_DIR) \
              -I$(INCLUDE_DIR)
 
 # Libraries
