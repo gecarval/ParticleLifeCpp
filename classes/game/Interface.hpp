@@ -27,6 +27,7 @@ class Interface : public Object {
 	ContextMenu			   _menu;
 	raylib::Vector2		   _rightPressPosition;
 	std::vector<FlexBox *> _pages;
+	FlexBox				  *_ecosystemChoices;
 
 	static constexpr float _rightClickMaxDrag = 5.0f;
 
@@ -36,6 +37,8 @@ class Interface : public Object {
 	Interface &buildForcesPage(FlexBox &page);
 	Interface &buildWorldPage(FlexBox &page);
 	Interface &buildTablePage(FlexBox &page);
+	Interface &buildEcosystemChoices(FlexBox &page);
+	Interface &showEcosystemChoices();
 	Interface &buildDisplayPage(FlexBox &page);
 	Interface &showPage(std::size_t index);
 	Interface &buildContextMenu();

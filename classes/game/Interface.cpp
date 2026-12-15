@@ -7,7 +7,7 @@ Interface::Interface(World &world, CameraController &camera,
 					 SimulationSettings &settings, DisplaySettings &display)
 	: _world(world), _camera(camera), _settings(settings), _display(display),
 	  _panel("Settings (Tab)", raylib::Vector2(10, 40)),
-	  _rightPressPosition(raylib::Vector2::Zero()) {
+	  _rightPressPosition(raylib::Vector2::Zero()), _ecosystemChoices(nullptr) {
 	buildSettingsPanel();
 	buildContextMenu();
 	_panel.setScale(_display.getUiScale());
@@ -120,7 +120,10 @@ Interface &Interface::buildTablePage(FlexBox &page) {
 			[this](std::size_t index) {
 				_settings.setAttractionPattern(
 					static_cast<AttractionPattern::Kind>(index));
-			})
+				showEcosystemChoices();
+			});
+	buildEcosystemChoices(page);
+	PanelBuilder(page, _settings)
 		.button("Generate again", [this] { _settings.generateAttraction(); })
 		.labelButton(
 			[this] {
@@ -131,6 +134,30 @@ Interface &Interface::buildTablePage(FlexBox &page) {
 			[this] {
 				_settings.setColorByEcosystem(!_settings.isColorByEcosystem());
 			});
+	return *this;
+}
+
+Interface &Interface::buildEcosystemChoices(FlexBox &page) {
+	_ecosystemChoices = &page.add<FlexBox>("", raylib::Vector2::Zero(),
+										   FlexBox::Direction::Column, 0.0f);
+	PanelBuilder choices(*_ecosystemChoices, _settings);
+	for (std::size_t block = 0; block < AttractionPattern::_ecosystems; ++block)
+		choices.dropdown(
+			"Ecosystem " + std::to_string(block + 1),
+			AttractionPattern::blockNames(),
+			[this, block] { return _settings.getEcosystemPattern(block); },
+			[this, block](std::size_t index) {
+				_settings.setEcosystemPattern(
+					block, static_cast<AttractionPattern::Kind>(index));
+			});
+	return showEcosystemChoices();
+}
+
+// The per-ecosystem dropdowns only matter for the Ecosystems pattern.
+Interface &Interface::showEcosystemChoices() {
+	_ecosystemChoices->setVisible(_settings.getAttractionPattern() ==
+								  AttractionPattern::Ecosystems);
+	_panel.layout();
 	return *this;
 }
 
@@ -242,7 +269,7 @@ Interface &Interface::loadSettings() {
 Interface &Interface::applySettings() {
 	_world.setSize(_settings.getWorldSize());
 	if (_world.getParticleCount() != _settings.getParticleCount()) respawn();
-	return *this;
+	return showEcosystemChoices();
 }
 
 Interface &Interface::applyDisplay() {

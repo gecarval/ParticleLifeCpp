@@ -30,22 +30,31 @@ class AttractionPattern : public Object {
 
 	static constexpr std::size_t _maxTypes = 32;
 	static constexpr std::size_t _ecosystems = 4;
+	// An ecosystem block set to this picks a random shaped pattern.
+	static constexpr Kind _anyShape = KindCount;
+
+	using Table = std::array<std::array<float, _maxTypes>, _maxTypes>;
+	using BlockKinds = std::array<Kind, _ecosystems>;
 
   private:
 	Kind								  _kind;
 	std::size_t							  _types;
+	BlockKinds							  _blockKinds;
 	std::mt19937						 &_rng;
 	std::array<std::size_t, _maxTypes>	  _ringPosition;
-	std::array<Kind, _ecosystems>		  _ecosystemKinds;
 	float								  _phase;
 	std::uniform_real_distribution<float> _noise;
 
-	float shape(Kind kind, std::size_t offset, std::size_t ringSize);
-	float ecosystemValue(std::size_t from, std::size_t to);
 	float unitRandom();
+	float shape(std::size_t offset);
+	Kind  blockKind(std::size_t block);
+	void  fillRandom(Table &table, std::size_t first);
+	void  fillShaped(Table &table, std::size_t first);
+	void  fillEcosystems(Table &table, std::size_t first);
 
   public:
-	AttractionPattern(Kind kind, std::size_t types, std::mt19937 &rng);
+	AttractionPattern(Kind kind, std::size_t types, std::mt19937 &rng,
+					  const BlockKinds &blockKinds = anyShapeBlocks());
 	AttractionPattern(AttractionPattern &&other) = delete;
 	AttractionPattern(const AttractionPattern &other) = delete;
 	AttractionPattern &operator=(AttractionPattern &&other) = delete;
@@ -53,10 +62,12 @@ class AttractionPattern : public Object {
 	~AttractionPattern() noexcept override = default;
 
 	static const std::vector<std::string> &names();
+	static const std::vector<std::string> &blockNames();
+	static BlockKinds					   anyShapeBlocks() noexcept;
 	static std::size_t ecosystemSize(std::size_t types) noexcept;
 
-	float valueFor(std::size_t from, std::size_t to);
-	bool  isSymmetric() const noexcept;
+	// Fills the square of the table that starts at row and column first.
+	void fill(Table &table, std::size_t first = 0);
 
 	std::string_view className() const noexcept override;
 };

@@ -39,6 +39,21 @@ static SimulationSettings::Palette makeEcosystemPalette(std::size_t types) {
 	return palette;
 }
 
+static void loadEcosystemPatterns(const Json					&json,
+								  AttractionPattern::BlockKinds &patterns) {
+	if (!json.contains("ecosystemPatterns")) return;
+	const auto &names = AttractionPattern::blockNames();
+	const Json &saved = json["ecosystemPatterns"];
+	for (std::size_t block = 0; block < patterns.size() && block < saved.size();
+		 ++block) {
+		const auto found = std::find(names.begin(), names.end(),
+									 saved[block].get<std::string>());
+		if (found != names.end())
+			patterns[block] =
+				static_cast<AttractionPattern::Kind>(found - names.begin());
+	}
+}
+
 static Json colorToJson(raylib::Color color) {
 	return Json::array({color.r, color.g, color.b, color.a});
 }
@@ -56,7 +71,8 @@ SimulationSettings::SimulationSettings()
 	  _repulsionDistance(_defaultRepulsionDistance),
 	  _friction(_defaultFriction), _worldSize(4000.0f, 3000.0f),
 	  _particleCount(2000), _forces(), _rng(std::random_device{}()),
-	  _attractionPattern(AttractionPattern::Random), _colorByEcosystem(false) {
+	  _attractionPattern(AttractionPattern::Random), _colorByEcosystem(false),
+	  _ecosystemPatterns(AttractionPattern::anyShapeBlocks()) {
 	_forces.attractionDistSqr = _attractionDistance * _attractionDistance;
 	_forces.repulsionDistSqr = _repulsionDistance * _repulsionDistance;
 	_forces.repulsionStrength = _defaultRepulsionStrength;
@@ -127,15 +143,29 @@ void SimulationSettings::setAttractionPattern(AttractionPattern::Kind pattern) {
 	generateAttraction();
 }
 
+// Types past the current count stay random, ready if the count grows.
 void SimulationSettings::generateAttraction() {
-	AttractionPattern pattern(_attractionPattern, _typeCount, _rng);
-	for (std::size_t from = 0; from < _maxTypes; ++from)
-		for (std::size_t to = 0; to < _maxTypes; ++to)
-			_forces.attraction[from][to] = pattern.valueFor(from, to);
-	if (!pattern.isSymmetric()) return;
-	for (std::size_t from = 0; from < _maxTypes; ++from)
-		for (std::size_t to = 0; to < from; ++to)
-			_forces.attraction[from][to] = _forces.attraction[to][from];
+	std::uniform_real_distribution<float> random(-1.0f, 1.0f);
+	for (auto &row : _forces.attraction)
+		for (float &value : row) value = random(_rng);
+	AttractionPattern(_attractionPattern, _typeCount, _rng, _ecosystemPatterns)
+		.fill(_forces.attraction);
+}
+
+AttractionPattern::Kind
+SimulationSettings::getEcosystemPattern(std::size_t block) const noexcept {
+	return block < _ecosystemPatterns.size() ? _ecosystemPatterns[block]
+											 : AttractionPattern::_anyShape;
+}
+
+void SimulationSettings::setEcosystemPattern(std::size_t			 block,
+											 AttractionPattern::Kind pattern) {
+	if (block >= _ecosystemPatterns.size()) return;
+	_ecosystemPatterns[block] = pattern < AttractionPattern::KindCount
+									? pattern
+									: AttractionPattern::_anyShape;
+	if (_attractionPattern == AttractionPattern::Ecosystems)
+		generateAttraction();
 }
 
 float SimulationSettings::getRadius() const noexcept {
@@ -242,6 +272,10 @@ bool SimulationSettings::saveToFile(const std::string &path) const {
 	json["attraction"] = _forces.attraction;
 	json["attractionPattern"] = AttractionPattern::names()[_attractionPattern];
 	json["colorByEcosystem"] = _colorByEcosystem;
+	json["ecosystemPatterns"] = Json::array();
+	for (AttractionPattern::Kind pattern : _ecosystemPatterns)
+		json["ecosystemPatterns"].push_back(
+			AttractionPattern::blockNames()[pattern]);
 	json["palette"] = Json::array();
 	for (const raylib::Color &color : _palette)
 		json["palette"].push_back(colorToJson(color));
@@ -279,6 +313,7 @@ bool SimulationSettings::loadFromFile(const std::string &path) {
 			_attractionPattern = static_cast<AttractionPattern::Kind>(
 				pattern - patterns.begin());
 		_colorByEcosystem = json.value("colorByEcosystem", _colorByEcosystem);
+		loadEcosystemPatterns(json, _ecosystemPatterns);
 		if (json.contains("attraction"))
 			_forces.attraction = json["attraction"].get<AttractionTable>();
 		if (json.contains("palette"))
