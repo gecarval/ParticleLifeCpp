@@ -145,36 +145,31 @@ struct EcosystemChoice {
 	const std::vector<std::string> &options;
 	Dropdown::Getter				getSelected;
 	Dropdown::Setter				onSelect;
+	std::function<void()>			regenerate;
 };
 } // namespace
 
-// Two half-width dropdowns per row keep the ten choices compact.
-static void addInRows(FlexBox							 &group,
-					  const std::vector<EcosystemChoice> &choices) {
-	static constexpr raylib::Vector2 halfWidth(116.0f, 44.0f);
-	for (std::size_t first = 0; first < choices.size(); first += 2) {
-		FlexBox &row = group.add<FlexBox>("", raylib::Vector2::Zero(),
-										  FlexBox::Direction::Row, 0.0f);
-		for (std::size_t i = first; i < std::min(first + 2, choices.size());
-			 ++i)
-			row.add<Dropdown>(choices[i].label, choices[i].options,
-							  choices[i].getSelected, choices[i].onSelect,
-							  halfWidth);
-	}
+static FlexBox &addRow(FlexBox &group) {
+	return group.add<FlexBox>("", raylib::Vector2::Zero(),
+							  FlexBox::Direction::Row, 0.0f);
 }
 
-// One Regenerate button per ecosystem, also two per row.
-static void addRegenerateButtons(FlexBox &group, SimulationSettings &settings) {
-	static constexpr raylib::Vector2 halfWidth(116.0f, 28.0f);
-	for (std::size_t first = 0; first < AttractionPattern::_ecosystems;
-		 first += 2) {
-		FlexBox &row = group.add<FlexBox>("", raylib::Vector2::Zero(),
-										  FlexBox::Direction::Row, 0.0f);
-		for (std::size_t block = first; block < first + 2; ++block)
-			row.add<Button>(
-				"Regenerate " + std::to_string(block + 1),
-				[&settings, block] { settings.regenerateEcosystem(block); },
-				halfWidth);
+// Two half-width choices per row, each with its Regenerate button below.
+static void addInRows(FlexBox							 &group,
+					  const std::vector<EcosystemChoice> &choices) {
+	static constexpr raylib::Vector2 dropdownSize(116.0f, 44.0f);
+	static constexpr raylib::Vector2 buttonSize(116.0f, 28.0f);
+	for (std::size_t first = 0; first < choices.size(); first += 2) {
+		FlexBox &dropdowns = addRow(group);
+		FlexBox &buttons = addRow(group);
+		for (std::size_t i = first; i < std::min(first + 2, choices.size());
+			 ++i) {
+			dropdowns.add<Dropdown>(choices[i].label, choices[i].options,
+									choices[i].getSelected, choices[i].onSelect,
+									dropdownSize);
+			buttons.add<Button>("Regenerate", choices[i].regenerate,
+								buttonSize);
+		}
 	}
 }
 
@@ -189,7 +184,8 @@ Interface &Interface::buildEcosystemChoices(FlexBox &page) {
 			 [this, block] { return _settings.getEcosystemPattern(block); },
 			 [this, block](std::size_t index) {
 				 _settings.setEcosystemPattern(block, static_cast<Kind>(index));
-			 }});
+			 },
+			 [this, block] { _settings.regenerateEcosystem(block); }});
 	std::vector<EcosystemChoice> links;
 	for (std::size_t a = 0; a < AttractionPattern::_ecosystems; ++a)
 		for (std::size_t b = a + 1; b < AttractionPattern::_ecosystems; ++b) {
@@ -201,13 +197,13 @@ Interface &Interface::buildEcosystemChoices(FlexBox &page) {
 				 [this, link] { return _settings.getEcosystemLink(link); },
 				 [this, link](std::size_t index) {
 					 _settings.setEcosystemLink(link, static_cast<Kind>(index));
-				 }});
+				 },
+				 [this, link] { _settings.regenerateLink(link); }});
 		}
 
 	_ecosystemChoices = &page.add<FlexBox>("", raylib::Vector2::Zero(),
 										   FlexBox::Direction::Column, 0.0f);
 	addInRows(*_ecosystemChoices, ecosystems);
-	addRegenerateButtons(*_ecosystemChoices, _settings);
 	addInRows(*_ecosystemChoices, links);
 	return showEcosystemChoices();
 }

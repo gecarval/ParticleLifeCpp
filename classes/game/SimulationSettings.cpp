@@ -199,6 +199,11 @@ void SimulationSettings::setEcosystemLink(std::size_t			  link,
 	_ecosystemLinks[link] = pattern <= AttractionPattern::_separate
 								? pattern
 								: AttractionPattern::_separate;
+	regenerateLink(link);
+}
+
+// Rolls the cells between two ecosystems again with their current link.
+void SimulationSettings::regenerateLink(std::size_t link) {
 	if (_attractionPattern == AttractionPattern::Ecosystems)
 		currentPattern().fillLink(_forces.attraction, link);
 }
