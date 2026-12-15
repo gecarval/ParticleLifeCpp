@@ -1,5 +1,6 @@
 #include "Interface.hpp"
 
+#include "Dropdown.hpp"
 #include "PanelBuilder.hpp"
 #include "TabBar.hpp"
 
@@ -137,19 +138,58 @@ Interface &Interface::buildTablePage(FlexBox &page) {
 	return *this;
 }
 
+namespace {
+struct EcosystemChoice {
+	std::string						label;
+	const std::vector<std::string> &options;
+	Dropdown::Getter				getSelected;
+	Dropdown::Setter				onSelect;
+};
+} // namespace
+
+// Two half-width dropdowns per row keep the ten choices compact.
+static void addInRows(FlexBox							 &group,
+					  const std::vector<EcosystemChoice> &choices) {
+	static constexpr raylib::Vector2 halfWidth(116.0f, 44.0f);
+	for (std::size_t first = 0; first < choices.size(); first += 2) {
+		FlexBox &row = group.add<FlexBox>("", raylib::Vector2::Zero(),
+										  FlexBox::Direction::Row, 0.0f);
+		for (std::size_t i = first; i < std::min(first + 2, choices.size());
+			 ++i)
+			row.add<Dropdown>(choices[i].label, choices[i].options,
+							  choices[i].getSelected, choices[i].onSelect,
+							  halfWidth);
+	}
+}
+
+// Each ecosystem picks its own pattern, and each pair picks a link.
 Interface &Interface::buildEcosystemChoices(FlexBox &page) {
+	using Kind = AttractionPattern::Kind;
+	std::vector<EcosystemChoice> choices;
+	for (std::size_t block = 0; block < AttractionPattern::_ecosystems; ++block)
+		choices.push_back(
+			{"Ecosystem " + std::to_string(block + 1),
+			 AttractionPattern::blockNames(),
+			 [this, block] { return _settings.getEcosystemPattern(block); },
+			 [this, block](std::size_t index) {
+				 _settings.setEcosystemPattern(block, static_cast<Kind>(index));
+			 }});
+	for (std::size_t a = 0; a < AttractionPattern::_ecosystems; ++a)
+		for (std::size_t b = a + 1; b < AttractionPattern::_ecosystems; ++b) {
+			const std::size_t link = AttractionPattern::linkIndex(a, b);
+			choices.push_back(
+				{"Link " + std::to_string(a + 1) + " - " +
+					 std::to_string(b + 1),
+				 AttractionPattern::linkNames(),
+				 [this, link] { return _settings.getEcosystemLink(link); },
+				 [this, link](std::size_t index) {
+					 _settings.setEcosystemLink(link, static_cast<Kind>(index));
+				 }});
+		}
+
 	_ecosystemChoices = &page.add<FlexBox>("", raylib::Vector2::Zero(),
 										   FlexBox::Direction::Column, 0.0f);
-	PanelBuilder choices(*_ecosystemChoices, _settings);
-	for (std::size_t block = 0; block < AttractionPattern::_ecosystems; ++block)
-		choices.dropdown(
-			"Ecosystem " + std::to_string(block + 1),
-			AttractionPattern::blockNames(),
-			[this, block] { return _settings.getEcosystemPattern(block); },
-			[this, block](std::size_t index) {
-				_settings.setEcosystemPattern(
-					block, static_cast<AttractionPattern::Kind>(index));
-			});
+	addInRows(*_ecosystemChoices, choices);
 	return showEcosystemChoices();
 }
 

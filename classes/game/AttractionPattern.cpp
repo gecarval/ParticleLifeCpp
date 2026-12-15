@@ -13,11 +13,12 @@ static constexpr float ecosystemRepulsion = -0.1f;
 
 AttractionPattern::AttractionPattern(Kind kind, std::size_t types,
 									 std::mt19937	  &rng,
-									 const BlockKinds &blockKinds)
+									 const BlockKinds &blockKinds,
+									 const LinkKinds  &linkKinds)
 	: _kind(kind < KindCount ? kind : Random),
 	  _types(std::clamp<std::size_t>(types, 1, _maxTypes)),
-	  _blockKinds(blockKinds), _rng(rng), _ringPosition(), _phase(0.0f),
-	  _noise(-1.0f, 1.0f) {
+	  _blockKinds(blockKinds), _linkKinds(linkKinds), _rng(rng),
+	  _ringPosition(), _phase(0.0f), _noise(-1.0f, 1.0f) {
 	// A new ring order each time keeps the shape but swaps the colours.
 	std::iota(_ringPosition.begin(), _ringPosition.begin() + _types, 0);
 	std::shuffle(_ringPosition.begin(), _ringPosition.begin() + _types, _rng);
@@ -40,6 +41,28 @@ const std::vector<std::string> &AttractionPattern::blockNames() {
 		return list;
 	}();
 	return blockNames;
+}
+
+// Same order again, with "Separate" after "Any shape" for _separate.
+const std::vector<std::string> &AttractionPattern::linkNames() {
+	static const std::vector<std::string> linkNames = [] {
+		std::vector<std::string> list = blockNames();
+		list.push_back("Separate");
+		return list;
+	}();
+	return linkNames;
+}
+
+AttractionPattern::LinkKinds AttractionPattern::separateLinks() noexcept {
+	LinkKinds links{};
+	links.fill(_separate);
+	return links;
+}
+
+// Pairs in order: 1-2, 1-3, 1-4, 2-3, 2-4, 3-4 (a < b).
+std::size_t AttractionPattern::linkIndex(std::size_t a,
+										 std::size_t b) noexcept {
+	return a * (2 * _ecosystems - a - 1) / 2 + (b - a - 1);
 }
 
 AttractionPattern::BlockKinds AttractionPattern::anyShapeBlocks() noexcept {
@@ -86,10 +109,15 @@ float AttractionPattern::shape(std::size_t offset) {
 	}
 }
 
-AttractionPattern::Kind AttractionPattern::blockKind(std::size_t block) {
-	if (_blockKinds[block] < KindCount) return _blockKinds[block];
+AttractionPattern::Kind AttractionPattern::resolve(Kind choice) {
+	if (choice < KindCount) return choice;
 	std::uniform_int_distribution<std::size_t> shapedKind(Clusters, Stripes);
 	return static_cast<Kind>(shapedKind(_rng));
+}
+
+std::size_t AttractionPattern::blockMembers(std::size_t block) const noexcept {
+	const std::size_t size = ecosystemSize(_types);
+	return std::min(size, _types - block * size);
 }
 
 void AttractionPattern::fillRandom(Table &table, std::size_t first) {
@@ -117,22 +145,63 @@ void AttractionPattern::fillShaped(Table &table, std::size_t first) {
 // types. Each block is filled by its own pattern, ecosystems included.
 void AttractionPattern::fillEcosystems(Table &table, std::size_t first) {
 	const std::size_t size = ecosystemSize(_types);
-	for (std::size_t from = 0; from < _types; ++from)
-		for (std::size_t to = 0; to < _types; ++to)
-			table[first + from][first + to] =
-				ecosystemRepulsion + jitter * unitRandom();
-
-	for (std::size_t start = 0, block = 0; start < _types;
-		 start += size, ++block) {
-		const std::size_t members = std::min(size, _types - start);
-		AttractionPattern(blockKind(block), members, _rng)
-			.fill(table, first + start);
-		for (std::size_t from = start; from < start + members; ++from)
-			for (std::size_t to = start; to < start + members; ++to) {
-				float &value = table[first + from][first + to];
-				value = std::min(value + ecosystemCohesion, 1.0f);
-			}
+	const std::size_t count = (_types + size - 1) / size;
+	for (std::size_t a = 0; a < count; ++a) {
+		fillBlock(table, first, a);
+		for (std::size_t b = a + 1; b < count; ++b)
+			linkBlocks(table, first, a, b);
 	}
+}
+
+void AttractionPattern::fillBlock(Table &table, std::size_t first,
+								  std::size_t block) {
+	const std::size_t start = first + block * ecosystemSize(_types);
+	const std::size_t members = blockMembers(block);
+	AttractionPattern(resolve(_blockKinds[block]), members, _rng)
+		.fill(table, start);
+	for (std::size_t from = start; from < start + members; ++from)
+		for (std::size_t to = start; to < start + members; ++to)
+			table[from][to] =
+				std::min(table[from][to] + ecosystemCohesion, 1.0f);
+}
+
+// Slot of a member when two groups alternate (a0, b0, a1, b1, ...) and
+// the larger one's extra members follow at the end.
+static std::size_t interleavedSlot(std::size_t member, std::size_t ownCount,
+								   std::size_t otherCount, std::size_t side) {
+	const std::size_t shared = std::min(ownCount, otherCount);
+	if (member < shared) return 2 * member + side;
+	return 2 * shared + (member - shared);
+}
+
+// A link treats two ecosystems as one group under its pattern and keeps
+// only the cells where one ecosystem acts on the other. The two sides
+// alternate in that group, so patterns that group neighbours mix both.
+void AttractionPattern::linkBlocks(Table &table, std::size_t first,
+								   std::size_t a, std::size_t b) {
+	const std::size_t size = ecosystemSize(_types);
+	const std::size_t startA = first + a * size;
+	const std::size_t startB = first + b * size;
+	const std::size_t countA = blockMembers(a);
+	const std::size_t countB = blockMembers(b);
+	const Kind		  link = _linkKinds[linkIndex(a, b)];
+
+	Table pair{};
+	if (link == _separate) {
+		for (auto &row : pair)
+			for (float &value : row)
+				value = ecosystemRepulsion + jitter * unitRandom();
+	} else {
+		AttractionPattern(resolve(link), countA + countB, _rng).fill(pair);
+	}
+	for (std::size_t row = 0; row < countA; ++row)
+		for (std::size_t column = 0; column < countB; ++column) {
+			const std::size_t slotA = interleavedSlot(row, countA, countB, 0);
+			const std::size_t slotB =
+				interleavedSlot(column, countB, countA, 1);
+			table[startA + row][startB + column] = pair[slotA][slotB];
+			table[startB + column][startA + row] = pair[slotB][slotA];
+		}
 }
 
 void AttractionPattern::fill(Table &table, std::size_t first) {

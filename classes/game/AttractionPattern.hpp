@@ -30,31 +30,41 @@ class AttractionPattern : public Object {
 
 	static constexpr std::size_t _maxTypes = 32;
 	static constexpr std::size_t _ecosystems = 4;
-	// An ecosystem block set to this picks a random shaped pattern.
+	static constexpr std::size_t _links = _ecosystems * (_ecosystems - 1) / 2;
+	// Extra choices for ecosystems and the links between them: a random
+	// shaped pattern, or (links only) a small push that keeps them apart.
 	static constexpr Kind _anyShape = KindCount;
+	static constexpr Kind _separate = static_cast<Kind>(KindCount + 1);
 
 	using Table = std::array<std::array<float, _maxTypes>, _maxTypes>;
 	using BlockKinds = std::array<Kind, _ecosystems>;
+	using LinkKinds = std::array<Kind, _links>;
 
   private:
 	Kind								  _kind;
 	std::size_t							  _types;
 	BlockKinds							  _blockKinds;
+	LinkKinds							  _linkKinds;
 	std::mt19937						 &_rng;
 	std::array<std::size_t, _maxTypes>	  _ringPosition;
 	float								  _phase;
 	std::uniform_real_distribution<float> _noise;
 
-	float unitRandom();
-	float shape(std::size_t offset);
-	Kind  blockKind(std::size_t block);
-	void  fillRandom(Table &table, std::size_t first);
-	void  fillShaped(Table &table, std::size_t first);
-	void  fillEcosystems(Table &table, std::size_t first);
+	float		unitRandom();
+	float		shape(std::size_t offset);
+	Kind		resolve(Kind choice);
+	std::size_t blockMembers(std::size_t block) const noexcept;
+	void		fillRandom(Table &table, std::size_t first);
+	void		fillShaped(Table &table, std::size_t first);
+	void		fillEcosystems(Table &table, std::size_t first);
+	void		fillBlock(Table &table, std::size_t first, std::size_t block);
+	void		linkBlocks(Table &table, std::size_t first, std::size_t a,
+						   std::size_t b);
 
   public:
 	AttractionPattern(Kind kind, std::size_t types, std::mt19937 &rng,
-					  const BlockKinds &blockKinds = anyShapeBlocks());
+					  const BlockKinds &blockKinds = anyShapeBlocks(),
+					  const LinkKinds  &linkKinds = separateLinks());
 	AttractionPattern(AttractionPattern &&other) = delete;
 	AttractionPattern(const AttractionPattern &other) = delete;
 	AttractionPattern &operator=(AttractionPattern &&other) = delete;
@@ -63,7 +73,10 @@ class AttractionPattern : public Object {
 
 	static const std::vector<std::string> &names();
 	static const std::vector<std::string> &blockNames();
+	static const std::vector<std::string> &linkNames();
 	static BlockKinds					   anyShapeBlocks() noexcept;
+	static LinkKinds					   separateLinks() noexcept;
+	static std::size_t linkIndex(std::size_t a, std::size_t b) noexcept;
 	static std::size_t ecosystemSize(std::size_t types) noexcept;
 
 	// Fills the square of the table that starts at row and column first.

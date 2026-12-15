@@ -51,6 +51,7 @@ class SimulationSettings : public Object {
 	AttractionPattern::Kind		  _attractionPattern;
 	bool						  _colorByEcosystem;
 	AttractionPattern::BlockKinds _ecosystemPatterns;
+	AttractionPattern::LinkKinds  _ecosystemLinks;
 
 	static constexpr float _minRadius = 0.5f;
 	static constexpr float _maxRadius = 100.0f;
@@ -90,6 +91,8 @@ class SimulationSettings : public Object {
 		 getEcosystemPattern(std::size_t block) const noexcept;
 	void setEcosystemPattern(std::size_t			 block,
 							 AttractionPattern::Kind pattern);
+	AttractionPattern::Kind getEcosystemLink(std::size_t link) const noexcept;
+	void setEcosystemLink(std::size_t link, AttractionPattern::Kind pattern);
 	bool isColorByEcosystem() const noexcept;
 	void setColorByEcosystem(bool enabled) noexcept;
 

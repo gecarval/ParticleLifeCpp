@@ -39,17 +39,26 @@ static SimulationSettings::Palette makeEcosystemPalette(std::size_t types) {
 	return palette;
 }
 
-static void loadEcosystemPatterns(const Json					&json,
-								  AttractionPattern::BlockKinds &patterns) {
-	if (!json.contains("ecosystemPatterns")) return;
-	const auto &names = AttractionPattern::blockNames();
-	const Json &saved = json["ecosystemPatterns"];
-	for (std::size_t block = 0; block < patterns.size() && block < saved.size();
-		 ++block) {
-		const auto found = std::find(names.begin(), names.end(),
-									 saved[block].get<std::string>());
+// Patterns are saved by name; unknown names keep the current choice.
+template <std::size_t Count>
+static Json
+patternNames(const std::array<AttractionPattern::Kind, Count> &kinds,
+			 const std::vector<std::string>					  &names) {
+	Json list = Json::array();
+	for (AttractionPattern::Kind kind : kinds) list.push_back(names[kind]);
+	return list;
+}
+
+template <std::size_t Count>
+static void loadPatternNames(const Json									&saved,
+							 std::array<AttractionPattern::Kind, Count> &kinds,
+							 const std::vector<std::string> &names) {
+	if (!saved.is_array()) return;
+	for (std::size_t i = 0; i < Count && i < saved.size(); ++i) {
+		const auto found =
+			std::find(names.begin(), names.end(), saved[i].get<std::string>());
 		if (found != names.end())
-			patterns[block] =
+			kinds[i] =
 				static_cast<AttractionPattern::Kind>(found - names.begin());
 	}
 }
@@ -72,7 +81,8 @@ SimulationSettings::SimulationSettings()
 	  _friction(_defaultFriction), _worldSize(4000.0f, 3000.0f),
 	  _particleCount(2000), _forces(), _rng(std::random_device{}()),
 	  _attractionPattern(AttractionPattern::Random), _colorByEcosystem(false),
-	  _ecosystemPatterns(AttractionPattern::anyShapeBlocks()) {
+	  _ecosystemPatterns(AttractionPattern::anyShapeBlocks()),
+	  _ecosystemLinks(AttractionPattern::separateLinks()) {
 	_forces.attractionDistSqr = _attractionDistance * _attractionDistance;
 	_forces.repulsionDistSqr = _repulsionDistance * _repulsionDistance;
 	_forces.repulsionStrength = _defaultRepulsionStrength;
@@ -148,7 +158,8 @@ void SimulationSettings::generateAttraction() {
 	std::uniform_real_distribution<float> random(-1.0f, 1.0f);
 	for (auto &row : _forces.attraction)
 		for (float &value : row) value = random(_rng);
-	AttractionPattern(_attractionPattern, _typeCount, _rng, _ecosystemPatterns)
+	AttractionPattern(_attractionPattern, _typeCount, _rng, _ecosystemPatterns,
+					  _ecosystemLinks)
 		.fill(_forces.attraction);
 }
 
@@ -164,6 +175,22 @@ void SimulationSettings::setEcosystemPattern(std::size_t			 block,
 	_ecosystemPatterns[block] = pattern < AttractionPattern::KindCount
 									? pattern
 									: AttractionPattern::_anyShape;
+	if (_attractionPattern == AttractionPattern::Ecosystems)
+		generateAttraction();
+}
+
+AttractionPattern::Kind
+SimulationSettings::getEcosystemLink(std::size_t link) const noexcept {
+	return link < _ecosystemLinks.size() ? _ecosystemLinks[link]
+										 : AttractionPattern::_separate;
+}
+
+void SimulationSettings::setEcosystemLink(std::size_t			  link,
+										  AttractionPattern::Kind pattern) {
+	if (link >= _ecosystemLinks.size()) return;
+	_ecosystemLinks[link] = pattern <= AttractionPattern::_separate
+								? pattern
+								: AttractionPattern::_separate;
 	if (_attractionPattern == AttractionPattern::Ecosystems)
 		generateAttraction();
 }
@@ -272,10 +299,10 @@ bool SimulationSettings::saveToFile(const std::string &path) const {
 	json["attraction"] = _forces.attraction;
 	json["attractionPattern"] = AttractionPattern::names()[_attractionPattern];
 	json["colorByEcosystem"] = _colorByEcosystem;
-	json["ecosystemPatterns"] = Json::array();
-	for (AttractionPattern::Kind pattern : _ecosystemPatterns)
-		json["ecosystemPatterns"].push_back(
-			AttractionPattern::blockNames()[pattern]);
+	json["ecosystemPatterns"] =
+		patternNames(_ecosystemPatterns, AttractionPattern::blockNames());
+	json["ecosystemLinks"] =
+		patternNames(_ecosystemLinks, AttractionPattern::linkNames());
 	json["palette"] = Json::array();
 	for (const raylib::Color &color : _palette)
 		json["palette"].push_back(colorToJson(color));
@@ -313,7 +340,10 @@ bool SimulationSettings::loadFromFile(const std::string &path) {
 			_attractionPattern = static_cast<AttractionPattern::Kind>(
 				pattern - patterns.begin());
 		_colorByEcosystem = json.value("colorByEcosystem", _colorByEcosystem);
-		loadEcosystemPatterns(json, _ecosystemPatterns);
+		loadPatternNames(json.value("ecosystemPatterns", Json()),
+						 _ecosystemPatterns, AttractionPattern::blockNames());
+		loadPatternNames(json.value("ecosystemLinks", Json()), _ecosystemLinks,
+						 AttractionPattern::linkNames());
 		if (json.contains("attraction"))
 			_forces.attraction = json["attraction"].get<AttractionTable>();
 		if (json.contains("palette"))
