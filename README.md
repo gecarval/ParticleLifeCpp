@@ -68,9 +68,9 @@ Both pull and push get **stronger the closer the particles are**: the accelerati
 
 A fully random table is a lottery. The **Pattern** dropdown on the Table tab builds the table from a shape instead: the types sit on a ring, and each value depends on how far apart two types are on it. Every pattern adds a little noise and shuffles which colour sits where, so **Generate again** gives a new world with the same character.
 
-<img src="docs/patterns.svg" alt="Nine small simulations, one per pattern, and a wide one for Ecosystems with four colour families in separate groups" width="100%" />
+<img src="docs/patterns.svg" alt="Nine small simulations, one per pattern, then two wide Ecosystems runs with the same four blocks: kept separate, and linked by Chase, Stripes and Symmetric" width="100%" />
 
-<sub>Snapshots from the Python version of the rules in <code>docs/make_diagrams.py</code>: 6 types per panel, 16 for Ecosystems.</sub>
+<sub>Snapshots from the Python version of the rules in <code>docs/make_diagrams.py</code>: 6 types per panel; the two Ecosystems runs use 16 types, the same four block patterns and the same start, so the only difference is the links.</sub>
 
 | Pattern | How the table is built | What to expect |
 |---|---|---|
@@ -85,7 +85,7 @@ A fully random table is a lottery. The **Pattern** dropdown on the Table tab bui
 | **Stripes** | every other type on the ring attracts, the ones between repel | two mixed teams that avoid each other |
 | **Ecosystems** | the types split into 4 blocks on the diagonal (8 × 8 at 32 types), each filled by its own pattern plus a small pull inside it; blocks push each other away a little | separate worlds that share the space but keep apart |
 
-Ecosystems shines with many types: set **Particle types** to 32 and the table becomes four 8 × 8 worlds side by side. Four **Ecosystem** dropdowns then pick what fills each block: *Any shape* (a random shaped pattern each time) or any pattern above, even **Ecosystems** again for worlds inside a world. Six **Link** dropdowns (1 – 2, 1 – 3, … 3 – 4) set how each pair of ecosystems treats the other: *Separate* keeps them apart with a small push, or any pattern links them. A link treats the two ecosystems as one group with their types alternating and keeps only the cells where one acts on the other, so *Stripes* makes them alternately chase and avoid each other, *Symmetric* makes the attraction mutual, and *Ecosystems* builds small mixed groups across both. Switch **Colours** to *By ecosystem* to give each block its own hue family (reds, yellow-greens, cyans, purples), like the gallery above.
+Ecosystems shines with many types: set **Particle types** to 32 and the table becomes four 8 × 8 worlds side by side. Four **Ecosystem** dropdowns then pick what fills each block: *Any shape* (a random shaped pattern each time) or any pattern above, even **Ecosystems** again for worlds inside a world. Six **Link** dropdowns (1 – 2, 1 – 3, … 3 – 4) set how each pair of ecosystems treats the other: *Separate* keeps them apart with a small push, or any pattern links them. A link treats the two ecosystems as one group with their types alternating and keeps only the cells where one acts on the other, so *Stripes* makes them alternately chase and avoid each other, *Symmetric* makes the attraction mutual, and *Ecosystems* builds small mixed groups across both. Changing one ecosystem or one link regenerates only those cells; the rest of the table, hand edits included, stays as it was. Switch **Colours** to *By ecosystem* to give each block its own hue family (reds, yellow-greens, cyans, purples), like the gallery above.
 
 ## 🧰 Settings
 
