@@ -83,9 +83,9 @@ A fully random table is a lottery. The **Pattern** dropdown on the Table tab bui
 | **Spirals** | the same wave, shifted by a random phase | one-sided rules, so groups keep turning and drifting |
 | **Gradient** | falls linearly from +1 (same type) to −1 (opposite side of the ring) | chains and cells where colours line up in ring order |
 | **Stripes** | every other type on the ring attracts, the ones between repel | two mixed teams that avoid each other |
-| **Ecosystems** | the types split into 4 blocks on the diagonal (8 × 8 at 32 types), each with its own random shape and a small pull inside it; blocks push each other away a little | separate worlds that share the space but keep apart |
+| **Ecosystems** | the types split into 4 blocks on the diagonal (8 × 8 at 32 types), each filled by its own pattern plus a small pull inside it; blocks push each other away a little | separate worlds that share the space but keep apart |
 
-Ecosystems shines with many types: set **Particle types** to 32 and the table becomes four 8 × 8 worlds side by side. Switch **Colours** to *By ecosystem* to give each block its own hue family (reds, yellow-greens, cyans, purples), like the gallery above.
+Ecosystems shines with many types: set **Particle types** to 32 and the table becomes four 8 × 8 worlds side by side. Four **Ecosystem** dropdowns then pick what fills each block: *Any shape* (a random shaped pattern each time) or any pattern above, even **Ecosystems** again for worlds inside a world. Switch **Colours** to *By ecosystem* to give each block its own hue family (reds, yellow-greens, cyans, purples), like the gallery above.
 
 ## 🧰 Settings
 
@@ -107,12 +107,13 @@ Press `Tab` to open the panel. Every change applies live.
 | | *Fit camera to world* · *Toggle debug view* · *Save / Load settings* | | |
 | **Table** | Attraction table, one cell per colour pair | random | −1 – +1 |
 | | Pattern | Random | 10 patterns |
+| | Ecosystem 1 – 4 (with Ecosystems) | Any shape | any pattern |
 | | *Generate again* with the same pattern | | |
 | | Colours: Default / By ecosystem | Default | |
 | **Display** | Resolution | 1280 × 720 | 720p to 4K |
 | | Fullscreen · FPS limit | off · 60 | up to 1 000 |
 
-**Save settings** writes `settings.json` (world, particles, forces, table, pattern, colours and the colour mode) and `display.json` (resolution, fullscreen, FPS, debug view, panel scale) next to the binary. **Load settings** reads them back and respawns only if the particle count changed.
+**Save settings** writes `settings.json` (world, particles, forces, table, pattern and ecosystem patterns, colours and the colour mode) and `display.json` (resolution, fullscreen, FPS, debug view, panel scale) next to the binary. **Load settings** reads them back and respawns only if the particle count changed.
 
 ## 🎮 Controls
 
