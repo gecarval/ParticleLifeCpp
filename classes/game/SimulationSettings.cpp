@@ -178,6 +178,11 @@ void SimulationSettings::setEcosystemPattern(std::size_t			 block,
 	_ecosystemPatterns[block] = pattern < AttractionPattern::KindCount
 									? pattern
 									: AttractionPattern::_anyShape;
+	regenerateEcosystem(block);
+}
+
+// Rolls one ecosystem again with its current pattern.
+void SimulationSettings::regenerateEcosystem(std::size_t block) {
 	if (_attractionPattern == AttractionPattern::Ecosystems)
 		currentPattern().fillEcosystem(_forces.attraction, block);
 }

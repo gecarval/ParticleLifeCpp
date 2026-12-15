@@ -1,5 +1,6 @@
 #include "Interface.hpp"
 
+#include "Button.hpp"
 #include "Dropdown.hpp"
 #include "PanelBuilder.hpp"
 #include "TabBar.hpp"
@@ -162,22 +163,38 @@ static void addInRows(FlexBox							 &group,
 	}
 }
 
+// One Regenerate button per ecosystem, also two per row.
+static void addRegenerateButtons(FlexBox &group, SimulationSettings &settings) {
+	static constexpr raylib::Vector2 halfWidth(116.0f, 28.0f);
+	for (std::size_t first = 0; first < AttractionPattern::_ecosystems;
+		 first += 2) {
+		FlexBox &row = group.add<FlexBox>("", raylib::Vector2::Zero(),
+										  FlexBox::Direction::Row, 0.0f);
+		for (std::size_t block = first; block < first + 2; ++block)
+			row.add<Button>(
+				"Regenerate " + std::to_string(block + 1),
+				[&settings, block] { settings.regenerateEcosystem(block); },
+				halfWidth);
+	}
+}
+
 // Each ecosystem picks its own pattern, and each pair picks a link.
 Interface &Interface::buildEcosystemChoices(FlexBox &page) {
 	using Kind = AttractionPattern::Kind;
-	std::vector<EcosystemChoice> choices;
+	std::vector<EcosystemChoice> ecosystems;
 	for (std::size_t block = 0; block < AttractionPattern::_ecosystems; ++block)
-		choices.push_back(
+		ecosystems.push_back(
 			{"Ecosystem " + std::to_string(block + 1),
 			 AttractionPattern::blockNames(),
 			 [this, block] { return _settings.getEcosystemPattern(block); },
 			 [this, block](std::size_t index) {
 				 _settings.setEcosystemPattern(block, static_cast<Kind>(index));
 			 }});
+	std::vector<EcosystemChoice> links;
 	for (std::size_t a = 0; a < AttractionPattern::_ecosystems; ++a)
 		for (std::size_t b = a + 1; b < AttractionPattern::_ecosystems; ++b) {
 			const std::size_t link = AttractionPattern::linkIndex(a, b);
-			choices.push_back(
+			links.push_back(
 				{"Link " + std::to_string(a + 1) + " - " +
 					 std::to_string(b + 1),
 				 AttractionPattern::linkNames(),
@@ -189,7 +206,9 @@ Interface &Interface::buildEcosystemChoices(FlexBox &page) {
 
 	_ecosystemChoices = &page.add<FlexBox>("", raylib::Vector2::Zero(),
 										   FlexBox::Direction::Column, 0.0f);
-	addInRows(*_ecosystemChoices, choices);
+	addInRows(*_ecosystemChoices, ecosystems);
+	addRegenerateButtons(*_ecosystemChoices, _settings);
+	addInRows(*_ecosystemChoices, links);
 	return showEcosystemChoices();
 }
 

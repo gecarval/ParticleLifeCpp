@@ -92,6 +92,7 @@ class SimulationSettings : public Object {
 		 getEcosystemPattern(std::size_t block) const noexcept;
 	void setEcosystemPattern(std::size_t			 block,
 							 AttractionPattern::Kind pattern);
+	void regenerateEcosystem(std::size_t block);
 	AttractionPattern::Kind getEcosystemLink(std::size_t link) const noexcept;
 	void setEcosystemLink(std::size_t link, AttractionPattern::Kind pattern);
 	bool isColorByEcosystem() const noexcept;
