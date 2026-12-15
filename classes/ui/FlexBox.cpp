@@ -67,18 +67,20 @@ FlexBox &FlexBox::layout() {
 	float		contentHeight = 0.0f;
 	bool		first = true;
 
+	// Size is read after moving: a nested box lays itself out when moved.
 	for (const std::unique_ptr<UI> &child : _children) {
 		if (!child->isVisible()) continue;
-		const raylib::Vector2 size = child->getSize();
 		if (_direction == Direction::Column) {
 			if (!first) cursorY += _gap;
 			child->setPosition(raylib::Vector2(startX, cursorY));
+			const raylib::Vector2 size = child->getSize();
 			cursorY += size.y;
 			contentWidth = std::max(contentWidth, size.x);
 			contentHeight = cursorY - startY;
 		} else {
 			if (!first) cursorX += _gap;
 			child->setPosition(raylib::Vector2(cursorX, startY));
+			const raylib::Vector2 size = child->getSize();
 			cursorX += size.x;
 			contentWidth = std::max(contentWidth, cursorX - startX);
 			contentHeight = std::max(contentHeight, size.y);
